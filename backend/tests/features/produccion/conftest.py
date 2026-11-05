@@ -6,7 +6,12 @@ import pytest
 from httpx import AsyncClient, Response
 
 from tests.conftest import Conn, auth
-from tests.features.inventario.conftest import insertar_material, insertar_producto
+from tests.features.inventario.conftest import (  # noqa: F401 (fixtures reutilizados)
+    crear_material,
+    crear_producto,
+    insertar_material,
+    insertar_producto,
+)
 
 CrearProducto = Callable[..., Awaitable[tuple[UUID, dict[str, UUID]]]]
 
