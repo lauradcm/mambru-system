@@ -12,7 +12,7 @@
 ## Tareas
 - [x] **3.1 Migración (2 h).** `proveedores`, `proveedor_materiales`, `cotizaciones` (precio unitario generado, BR-006), `compras`, `compra_items`, `recepciones`, `recepcion_items`, RLS (solo Administrador en cotizaciones y compras). Bucket privado `evidencias` con sus políticas.
 - [x] **3.2 Proveedores (2 h).** CRUD con Supabase: lista, formulario con materiales que ofrece, desactivar.
-- [ ] **3.3 Cotizaciones (2–3 h).** Registro con imagen de evidencia (subida a Storage desde el service), tabla por proveedor, comparación ordenada por precio unitario y gráfico "Historial de precio" por material (CUS-06).
+- [x] **3.3 Cotizaciones (2–3 h).** Registro con imagen de evidencia (subida a Storage desde el service), tabla por proveedor, comparación ordenada por precio unitario y gráfico "Historial de precio" por material (CUS-06).
 - [ ] **3.4 Compras en API (2 h).** `POST /compras` calcula el total; `GET /compras/pendientes` sin precios; `POST /compras/{id}/recepciones` en una transacción: inserta la recepción, suma `cantidad_recibida`, llama a `inventario.service.entrada` por ítem y actualiza el estado (BR-007, BR-008).
 - [ ] **3.5 Pantallas del Administrador (2 h).** Lista de compras con filtros por estado y fecha; modal "Registrar compra" con filas de materiales y total en vivo.
 - [ ] **3.6 Recepción del Trabajador (2 h).** Pantalla "Recepción": compras pendientes, campo grande "Cantidad recibida" por material, aviso "La compra quedará como Parcial". Controles de 48 px.

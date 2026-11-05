@@ -44,3 +44,10 @@ const fechaHora = new Intl.DateTimeFormat('es-PE', {
 export function formatFechaHora(valor: string): string {
   return fechaHora.format(new Date(valor))
 }
+
+const iso = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA })
+
+/** Fecha de hoy en Lima como `aaaa-mm-dd` (valor de un `<input type="date">`). */
+export function fechaHoy(): string {
+  return iso.format(new Date())
+}
