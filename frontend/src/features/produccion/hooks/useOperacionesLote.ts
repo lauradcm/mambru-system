@@ -22,7 +22,8 @@ export function useCrearLote() {
     mutationFn: crearLote,
     onSuccess: (lote) => {
       toast.exito(`Se creó el lote ${lote.numero}.`)
-      if (lote.alerta_renovacion) toast.error('Este producto ya pide renovar su diseño.')
+      if (lote.alerta_renovacion)
+        toast.info('Este producto ya pide renovar su diseño (ver la campana).')
       return refrescar(queryClient)
     },
     onError: (error) => toast.error(error.message),
