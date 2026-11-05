@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core import db
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.features.usuarios.router import router as usuarios_router
 
 
 @asynccontextmanager
@@ -22,6 +23,9 @@ api = APIRouter(prefix="/api/v1")
 @api.get("/health", tags=["sistema"])
 async def health() -> dict[str, bool]:
     return {"ok": True}
+
+
+api.include_router(usuarios_router)
 
 
 def create_app() -> FastAPI:
