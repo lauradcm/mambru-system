@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 import psycopg
 import pytest
 
-from tests.conftest import Conn, CrearUsuario
+from tests.conftest import Conn, CrearUsuario, como_usuario
 
 
 async def _insertar_auth_user(conn: Conn, meta: dict[str, str]) -> UUID:
@@ -29,21 +29,13 @@ async def test_br002_usuario_nuevo_crea_perfil_trabajador(db_conn: Conn, auto_ac
     assert await cur.fetchone() == {"nombre": "Nueva", "rol": "TRABAJADOR", "activo": auto_activo}
 
 
-async def _como_usuario(conn: Conn, uid: UUID) -> None:
-    await conn.execute("set local role authenticated")
-    await conn.execute(
-        "select set_config('request.jwt.claims', %s, true)",
-        (json.dumps({"sub": str(uid), "role": "authenticated"}),),
-    )
-
-
 async def test_br005_trabajador_no_puede_actualizar_su_rol(
     db_conn: Conn, crear_usuario: CrearUsuario
 ) -> None:
     uid = await crear_usuario(rol="TRABAJADOR")
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         async with db_conn.transaction():
-            await _como_usuario(db_conn, uid)
+            await como_usuario(db_conn, uid)
             await db_conn.execute(
                 "update public.perfiles set rol = 'ADMINISTRADOR' where id = %s", (uid,)
             )
@@ -54,7 +46,7 @@ async def test_trabajador_puede_actualizar_su_nombre(
 ) -> None:
     uid = await crear_usuario(rol="TRABAJADOR")
     async with db_conn.transaction():
-        await _como_usuario(db_conn, uid)
+        await como_usuario(db_conn, uid)
         cur = await db_conn.execute(
             "update public.perfiles set nombre = 'Nombre nuevo' where id = %s", (uid,)
         )

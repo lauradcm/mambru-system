@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str = ""
     supabase_url: str = ""
     supabase_secret_key: SecretStr = SecretStr("")
+    # Solo para los tests de integración que llaman a Supabase como lo haría el navegador.
+    supabase_publishable_key: str = ""
     jwt_audience: str = "authenticated"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     whatsapp_app_secret: SecretStr = SecretStr("")

@@ -51,3 +51,99 @@ from (
     ('a0000000-0000-4000-8000-000000000003'::uuid, 'TRABAJADOR', false)
 ) as v (id, rol, activo)
 where p.id = v.id;
+
+-- ── Fase 2 · Catálogo e inventario ────────────────────────────────────────────────────────────
+-- Ids fijos para que el seed sea idempotente. El stock inicial entra como AJUSTE con motivo
+-- (BR-010): así el historial cuadra con el stock y nunca se escribe stock sin movimiento.
+insert into public.materiales (id, codigo, nombre, unidad, stock_minimo) values
+  ('b0000000-0000-4000-8000-000000000001', 'MAT-001', 'Hojas bond A4 75 g', 'hoja', 2000),
+  ('b0000000-0000-4000-8000-000000000002', 'MAT-002', 'Cartulina dúplex 300 g', 'pliego', 150),
+  ('b0000000-0000-4000-8000-000000000003', 'MAT-003', 'Papel kraft 90 g', 'pliego', 200),
+  ('b0000000-0000-4000-8000-000000000004', 'MAT-004', 'Pegamento blanco', 'kg', 5),
+  ('b0000000-0000-4000-8000-000000000005', 'MAT-005', 'Cinta de embalaje 48 mm', 'rollo', 10),
+  ('b0000000-0000-4000-8000-000000000006', 'MAT-006', 'Asa de papel retorcido', 'unidad', 500),
+  ('b0000000-0000-4000-8000-000000000007', 'MAT-007', 'Tinta para impresión', 'litro', 2),
+  ('b0000000-0000-4000-8000-000000000008', 'MAT-008', 'Caja de cartón corrugado', 'unidad', 30)
+on conflict (id) do nothing;
+
+insert into public.productos (id, codigo, nombre, categoria, precio_venta, es_impreso) values
+  ('c0000000-0000-4000-8000-000000000001', 'PRD-001', 'Bolsa kraft mediana con asa', 'Bolsas', 1.20, false),
+  ('c0000000-0000-4000-8000-000000000002', 'PRD-002', 'Bolsa kraft impresa con logo', 'Bolsas', 1.80, true),
+  ('c0000000-0000-4000-8000-000000000003', 'PRD-003', 'Caja de regalo de cartulina', 'Cajas', 3.50, false),
+  ('c0000000-0000-4000-8000-000000000004', 'PRD-004', 'Sobre manila A4', 'Sobres', 0.60, false),
+  ('c0000000-0000-4000-8000-000000000005', 'PRD-005', 'Block de notas impreso', 'Papelería', 4.50, true)
+on conflict (id) do nothing;
+
+insert into public.recetas (producto_id, material_id, cantidad_por_unidad) values
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000003', 0.500),
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000006', 2),
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000004', 0.010),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000003', 0.500),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000006', 2),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000004', 0.010),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000007', 0.005),
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000002', 1),
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000004', 0.020),
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000003', 0.250),
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000004', 0.005),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000001', 50),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 2),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000004', 0.015),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000007', 0.010)
+on conflict (producto_id, material_id) do nothing;
+
+-- Stock inicial: solo a los ítems sin ningún movimiento (idempotente). Varios quedan cerca o
+-- por debajo del mínimo para ver los tres colores de la barra de nivel.
+with inicial (id, cantidad) as (
+  values
+    ('b0000000-0000-4000-8000-000000000001'::uuid, 5000::numeric),
+    ('b0000000-0000-4000-8000-000000000002'::uuid, 170),
+    ('b0000000-0000-4000-8000-000000000003'::uuid, 900),
+    ('b0000000-0000-4000-8000-000000000004'::uuid, 4),
+    ('b0000000-0000-4000-8000-000000000005'::uuid, 24),
+    ('b0000000-0000-4000-8000-000000000006'::uuid, 1200),
+    ('b0000000-0000-4000-8000-000000000007'::uuid, 2.2),
+    ('b0000000-0000-4000-8000-000000000008'::uuid, 60)
+),
+actualizados as (
+  update public.materiales m set stock_actual = i.cantidad
+  from inicial i
+  where m.id = i.id
+    and not exists (select 1 from public.movimientos_inventario mi where mi.material_id = m.id)
+  returning m.id, m.stock_actual
+)
+insert into public.movimientos_inventario
+  (tipo_item, material_id, tipo, cantidad, stock_resultante, motivo, origen, creado_por)
+select 'MATERIAL', a.id, 'AJUSTE', a.stock_actual, a.stock_actual,
+  'Inventario inicial (datos de ejemplo)', 'AJUSTE', 'a0000000-0000-4000-8000-000000000001'
+from actualizados a;
+
+with inicial (id, cantidad) as (
+  values
+    ('c0000000-0000-4000-8000-000000000001'::uuid, 300::numeric),
+    ('c0000000-0000-4000-8000-000000000002'::uuid, 120),
+    ('c0000000-0000-4000-8000-000000000003'::uuid, 45),
+    ('c0000000-0000-4000-8000-000000000004'::uuid, 500),
+    ('c0000000-0000-4000-8000-000000000005'::uuid, 30)
+),
+actualizados as (
+  update public.productos p set stock_actual = i.cantidad
+  from inicial i
+  where p.id = i.id
+    and not exists (select 1 from public.movimientos_inventario mi where mi.producto_id = p.id)
+  returning p.id, p.stock_actual
+)
+insert into public.movimientos_inventario
+  (tipo_item, producto_id, tipo, cantidad, stock_resultante, motivo, origen, creado_por)
+select 'PRODUCTO', a.id, 'AJUSTE', a.stock_actual, a.stock_actual,
+  'Inventario inicial (datos de ejemplo)', 'AJUSTE', 'a0000000-0000-4000-8000-000000000001'
+from actualizados a;
+
+-- BR-012: el pegamento empieza bajo su mínimo; su alerta (como la crearía la API).
+insert into public.alertas (tipo, ref_id, mensaje)
+select 'STOCK_MINIMO', m.id,
+  format('%s está bajo su mínimo: quedan %s %s (mínimo %s).',
+    m.nombre, m.stock_actual::float8, m.unidad, m.stock_minimo::float8)
+from public.materiales m
+where m.id = 'b0000000-0000-4000-8000-000000000004' and m.stock_actual < m.stock_minimo
+on conflict (tipo, ref_id) where not leida do nothing;
