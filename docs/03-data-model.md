@@ -62,7 +62,7 @@ create type fuente_venta     as enum ('SISTEMA', 'HISTORICO');
 | Función | Uso |
 | --- | --- |
 | `public.set_actualizado_en()` | Trigger `before update` que fija `actualizado_en = now()`; reutilizable en cualquier tabla con esa columna. |
-| `public.version_db()` | Prueba de humo de la fase 0: devuelve `version()`. Ejecutable por `anon` y `authenticated` (Q-18). |
+| `public.version_db()` | Prueba de humo de la fase 0: devuelve `version()`. Desde `0002` solo la ejecuta `authenticated` (Q-18). |
 
 ## Tablas
 ### Seguridad (fase 1)
@@ -81,7 +81,9 @@ create table app_config (
   registro_auto_activo boolean not null default false
 );
 ```
-Trigger `on_auth_user_created` (security definer): inserta el perfil con `nombre` de `raw_user_meta_data`, rol `TRABAJADOR` y `activo = app_config.registro_auto_activo` (BR-002).
+`0002_perfiles.sql` inserta la fila única `app_config (id = 1, registro_auto_activo = false)`; el seed de desarrollo la pone en `true` (Q-03).
+
+Trigger `on_auth_user_created` → `public.crear_perfil_de_usuario()` (security definer): inserta el perfil con `nombre` de `raw_user_meta_data` (o la parte local del correo), rol `TRABAJADOR` y `activo = app_config.registro_auto_activo` (BR-002).
 
 Funciones de apoyo para RLS (`security definer`, `stable`, `search_path = ''`): `public.es_activo()`, `public.es_admin()`.
 
@@ -370,7 +372,7 @@ Todas las tablas tienen RLS activado. FastAPI se conecta como `postgres` (no le 
 
 | Tabla | SELECT | INSERT / UPDATE / DELETE desde el navegador |
 | --- | --- | --- |
-| perfiles | propio, o todos si `es_admin()` | UPDATE solo de `nombre` en el propio |
+| perfiles | propio, o todos si `es_admin()` | UPDATE solo de `nombre` en el propio (privilegio por columna); rol y activo solo por `PATCH /usuarios/{id}` |
 | app_config | `es_admin()` | ninguno (se cambia por SQL) |
 | materiales, productos | `es_activo()` | `es_admin()`; **sin** privilegio sobre `stock_actual`, `stock_reservado`, `lotes_desde_cambio_diseno` (BR-013) |
 | recetas, metas_produccion, proveedores, proveedor_materiales | `es_activo()` (proveedores: `es_admin()`) | `es_admin()` |

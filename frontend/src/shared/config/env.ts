@@ -7,7 +7,8 @@ const opcional = <T extends z.ZodType>(esquema: T) =>
   z.preprocess((v) => (v === '' ? undefined : v), esquema.optional())
 
 const esquemaEnv = z.object({
-  VITE_API_URL: z.url().default('http://localhost:8000/api/v1'),
+  // URL absoluta o ruta relativa (`/api/v1`, servida por el proxy de Vite en desarrollo).
+  VITE_API_URL: z.union([z.url(), z.string().startsWith('/')]).default('/api/v1'),
   VITE_SUPABASE_URL: opcional(z.url()),
   // Solo la clave publicable: rechaza la anon heredada (un JWT) y la secreta.
   VITE_SUPABASE_PUBLISHABLE_KEY: opcional(z.string().startsWith('sb_publishable_')),

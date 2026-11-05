@@ -5,15 +5,20 @@ interface FieldProps {
   htmlFor: string
   error?: string
   hint?: string
+  /** Etiqueta solo para lectores de pantalla (el diseño usa el placeholder). */
+  ocultarEtiqueta?: boolean
   children: ReactNode
 }
 
 /** Etiqueta + control + ayuda o error. El control debe usar `id={htmlFor}`. */
-export function Field({ label, htmlFor, error, hint, children }: FieldProps) {
+export function Field({ label, htmlFor, error, hint, ocultarEtiqueta, children }: FieldProps) {
   const mensaje = error ?? hint
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-[13px] font-medium text-text">
+      <label
+        htmlFor={htmlFor}
+        className={ocultarEtiqueta ? 'sr-only' : 'text-[13px] font-medium text-text'}
+      >
         {label}
       </label>
       {children}

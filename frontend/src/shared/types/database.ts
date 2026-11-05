@@ -5,13 +5,47 @@ export type Database = {
   
   "public": {
           Tables: {
-            [_ in never]: never
+            "app_config": {
+                  Row: {
+                    "id": number,"registro_auto_activo": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"registro_auto_activo"?: boolean
+                  }
+                  Update: {
+                    "id"?: number,"registro_auto_activo"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"perfiles": {
+                  Row: {
+                    "activo": boolean,"correo": string,"creado_en": string,"id": string,"nombre": string,"rol": Database["public"]['Enums']["rol_usuario"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"correo": string,"creado_en"?: string,"id": string,"nombre": string,"rol"?: Database["public"]['Enums']["rol_usuario"]
+                  }
+                  Update: {
+                    "activo"?: boolean,"correo"?: string,"creado_en"?: string,"id"?: string,"nombre"?: string,"rol"?: Database["public"]['Enums']["rol_usuario"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "version_db":
+            "es_activo":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"es_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"version_db":
 { Args: Record<PropertyKey, never>; Returns: string
                            }
           }

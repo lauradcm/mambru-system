@@ -13,7 +13,15 @@ fi
 case "${1:-}" in
   push)
     shift
-    npx supabase db push --db-url "${DATABASE_URL}" --include-seed "$@"
+    npx supabase db push --db-url "${DATABASE_URL}" "$@"
+    if [[ " $* " != *" --dry-run "* ]]; then "$0" seed; fi
+    ;;
+  seed)
+    # El CLI solo siembra una vez por archivo; seed.sql es idempotente y se aplica siempre.
+    # psql desde Docker para no exigir el cliente de Postgres en el Codespace.
+    docker run --rm -i postgres:17-alpine \
+      psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 -q -f - < supabase/seed.sql
+    echo "seed.sql aplicado"
     ;;
   types)
     # gen types --db-url levanta un contenedor de postgres-meta: requiere Docker.
@@ -22,7 +30,7 @@ case "${1:-}" in
     echo "Tipos generados en frontend/src/shared/types/database.ts"
     ;;
   *)
-    echo "Uso: scripts/db.sh push [--dry-run] | types" >&2
+    echo "Uso: scripts/db.sh push [--dry-run] | seed | types" >&2
     exit 1
     ;;
 esac
