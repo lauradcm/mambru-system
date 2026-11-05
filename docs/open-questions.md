@@ -37,6 +37,8 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-35 | El prompt de la fase 2 pide `npm run db:reset`, que no existe y está prohibido contra la nube (R-04). | ASUNCIÓN: se usa `npm run db:push` (migraciones + seed idempotente), como en la fase 1. | — | Ninguno |
 | Q-36 | La RLS de `perfiles` solo deja al Trabajador ver su propio perfil, así que no ve quién registró los movimientos de otros. | ASUNCIÓN: la línea de tiempo y el historial muestran "Otro usuario" en ese caso. Alternativa (cambio de modelo, requiere aprobación): una vista `v_perfiles_publicos (id, nombre)` para `es_activo()`. | Laura | Bajo |
 | Q-37 | `DataTable` en celular: con muchas columnas, la acción quedaba fuera de vista. | ASUNCIÓN: prop opcional `tarjeta` que dibuja una lista bajo 768 px; Usuarios sigue igual. | — | Ninguno |
+| Q-38 | La ruta de la evidencia de una compra es `compras/{id}.<ext>`, pero el navegador no puede escribir en `compras` (solo `POST /compras`) y la compra aún no existe al subir. | ASUNCIÓN: el service del frontend genera un uuid, sube a `compras/{uuid}.<ext>` y envía `evidencia_path` en `POST /compras`; la API solo acepta rutas `compras/<uuid>.<ext>`. Si la compra falla, el archivo queda huérfano (se limpia a mano). Las de cotizaciones sí usan el id: se inserta, se sube y se actualiza `evidencia_path`. | — | Bajo |
+| Q-39 | `compra_items` no impedía repetir un material en la misma compra, y la recepción identifica el ítem por material. | ASUNCIÓN: `unique (compra_id, material_id)` y CHECK de 11 dígitos en `proveedores.ruc` (agregados a `03-data-model.md`). | — | Ninguno |
 
 ## Resueltas
 | # | Decisión | Fecha |

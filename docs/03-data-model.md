@@ -166,7 +166,7 @@ Movimientos manuales (`POST /inventario/movimientos`): se guardan con `origen = 
 create table proveedores (
   id uuid primary key default gen_random_uuid(),
   razon_social text not null,
-  ruc char(11) unique,
+  ruc char(11) unique check (ruc ~ '^[0-9]{11}$'),
   contacto_nombre text, telefono text, correo text,
   activo boolean not null default true
 );
@@ -204,11 +204,13 @@ create table compra_items (
   material_id uuid not null references materiales,
   cantidad numeric(12,3) not null check (cantidad > 0),
   cantidad_recibida numeric(12,3) not null default 0 check (cantidad_recibida >= 0),
-  precio_unitario numeric(12,4) not null check (precio_unitario >= 0)
+  precio_unitario numeric(12,4) not null check (precio_unitario >= 0),
+  unique (compra_id, material_id)  -- la recepción identifica el ítem por material
 );
 create table recepciones (
   id uuid primary key default gen_random_uuid(),
   compra_id uuid not null references compras,
+  observacion text,  -- recepción mayor a lo pendiente, confirmada por el usuario
   creado_por uuid not null references perfiles,
   creado_en timestamptz not null default now()
 );
@@ -382,13 +384,13 @@ Todas las tablas tienen RLS activado. FastAPI se conecta como `postgres` (no le 
 | app_config | `es_admin()` | ninguno (se cambia por SQL) |
 | materiales, productos | `es_activo()` | INSERT y UPDATE `es_admin()`, sin DELETE; **sin** privilegio sobre `stock_actual`, `stock_reservado`, `lotes_desde_cambio_diseno` (BR-013) |
 | recetas, metas_produccion, proveedores, proveedor_materiales | `es_activo()` (proveedores: `es_admin()`) | `es_admin()` |
-| cotizaciones, compras, compra_items | `es_admin()` (BR-004) | cotizaciones: `es_admin()`; compras: ninguno |
+| cotizaciones, compras, compra_items | `es_admin()` (BR-004) | cotizaciones: `es_admin()` sin privilegio sobre `creado_por` ni `creado_en` (BR-029); compras y compra_items: ninguno (solo `POST /compras`) |
 | recepciones, movimientos_inventario, lotes, lote_consumos, mermas, alertas, comandas, comanda_historial, pedidos, pedido_items, pagos, devoluciones | `es_activo()` | ninguno (solo FastAPI; sin privilegio de INSERT/UPDATE/DELETE para `authenticated`); alertas: UPDATE de `leida` |
 | clientes | `es_activo()` | `es_activo()`; trigger impide cambiar `tipo` si no `es_admin()` (BR-020) |
 | ventas, venta_items | `es_admin()` | ninguno |
 | mensajes_whatsapp | `es_activo()` | ninguno |
 
-**Storage**: bucket privado `evidencias`; subir y leer solo `es_admin()`. Ruta: `cotizaciones/{id}.jpg`, `compras/{id}.jpg`.
+**Storage**: bucket privado `evidencias` (5 MB, imágenes JPEG/PNG/WebP o PDF); subir, reemplazar y leer solo `es_admin()`; se muestran con URLs firmadas. Rutas: `cotizaciones/{id}.<ext>` (id de la cotización) y `compras/{id}.<ext>` (uuid generado antes de crear la compra, porque el navegador no escribe en `compras`; Q-38).
 
 **Realtime**: publicación `supabase_realtime` con `comandas` y `pedidos`.
 

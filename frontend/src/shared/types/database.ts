@@ -33,6 +33,90 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"compra_items": {
+                  Row: {
+                    "cantidad": number,"cantidad_recibida": number,"compra_id": string,"id": string,"material_id": string,"precio_unitario": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"cantidad_recibida"?: number,"compra_id": string,"id"?: string,"material_id": string,"precio_unitario": number
+                  }
+                  Update: {
+                    "cantidad"?: number,"cantidad_recibida"?: number,"compra_id"?: string,"id"?: string,"material_id"?: string,"precio_unitario"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compra_items_compra_id_fkey"
+      columns: ["compra_id"]
+isOneToOne: false
+      referencedRelation: "compras"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compra_items_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"compras": {
+                  Row: {
+                    "codigo": string,"creado_en": string,"creado_por": string,"estado": Database["public"]['Enums']["estado_compra"],"evidencia_path": string | null,"fecha": string,"id": string,"proveedor_id": string,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo"?: string,"creado_en"?: string,"creado_por": string,"estado"?: Database["public"]['Enums']["estado_compra"],"evidencia_path"?: string | null,"fecha"?: string,"id"?: string,"proveedor_id": string,"total": number
+                  }
+                  Update: {
+                    "codigo"?: string,"creado_en"?: string,"creado_por"?: string,"estado"?: Database["public"]['Enums']["estado_compra"],"evidencia_path"?: string | null,"fecha"?: string,"id"?: string,"proveedor_id"?: string,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "compras_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "compras_proveedor_id_fkey"
+      columns: ["proveedor_id"]
+isOneToOne: false
+      referencedRelation: "proveedores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cotizaciones": {
+                  Row: {
+                    "creado_en": string,"creado_por": string,"evidencia_path": string | null,"fecha": string,"id": string,"material_id": string,"precio_millar": number,"precio_unitario": number | null,"proveedor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"creado_por"?: string,"evidencia_path"?: string | null,"fecha"?: string,"id"?: string,"material_id": string,"precio_millar": number,"precio_unitario"?: never,"proveedor_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"creado_por"?: string,"evidencia_path"?: string | null,"fecha"?: string,"id"?: string,"material_id"?: string,"precio_millar"?: number,"precio_unitario"?: never,"proveedor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cotizaciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cotizaciones_proveedor_id_fkey"
+      columns: ["proveedor_id"]
+isOneToOne: false
+      referencedRelation: "proveedores"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"materiales": {
                   Row: {
                     "activo": boolean,"codigo": string,"creado_en": string,"id": string,"nombre": string,"stock_actual": number,"stock_minimo": number,"unidad": string
@@ -113,6 +197,98 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"proveedor_materiales": {
+                  Row: {
+                    "material_id": string,"proveedor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "material_id": string,"proveedor_id": string
+                  }
+                  Update: {
+                    "material_id"?: string,"proveedor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "proveedor_materiales_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "proveedor_materiales_proveedor_id_fkey"
+      columns: ["proveedor_id"]
+isOneToOne: false
+      referencedRelation: "proveedores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"proveedores": {
+                  Row: {
+                    "activo": boolean,"contacto_nombre": string | null,"correo": string | null,"id": string,"razon_social": string,"ruc": string | null,"telefono": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"contacto_nombre"?: string | null,"correo"?: string | null,"id"?: string,"razon_social": string,"ruc"?: string | null,"telefono"?: string | null
+                  }
+                  Update: {
+                    "activo"?: boolean,"contacto_nombre"?: string | null,"correo"?: string | null,"id"?: string,"razon_social"?: string,"ruc"?: string | null,"telefono"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"recepcion_items": {
+                  Row: {
+                    "cantidad": number,"material_id": string,"recepcion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"material_id": string,"recepcion_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"material_id"?: string,"recepcion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recepcion_items_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recepcion_items_recepcion_id_fkey"
+      columns: ["recepcion_id"]
+isOneToOne: false
+      referencedRelation: "recepciones"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recepciones": {
+                  Row: {
+                    "compra_id": string,"creado_en": string,"creado_por": string,"id": string,"observacion": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "compra_id": string,"creado_en"?: string,"creado_por": string,"id"?: string,"observacion"?: string | null
+                  }
+                  Update: {
+                    "compra_id"?: string,"creado_en"?: string,"creado_por"?: string,"id"?: string,"observacion"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recepciones_compra_id_fkey"
+      columns: ["compra_id"]
+isOneToOne: false
+      referencedRelation: "compras"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recepciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recetas": {
                   Row: {
                     "cantidad_por_unidad": number,"material_id": string,"producto_id": string
@@ -176,7 +352,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
+            "estado_compra": "PENDIENTE"|"PARCIAL"|"RECIBIDA","origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -292,7 +468,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
+            "estado_compra": ["PENDIENTE", "PARCIAL", "RECIBIDA"],"origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
           }
         }
 } as const
