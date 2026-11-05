@@ -83,7 +83,7 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 Las cantidades de las respuestas son números JSON (como en PostgREST), no texto.
 
 ### Service de inventario (uso interno de otras features)
-`app/features/inventario/service.py`; todas reciben la conexión de la transacción del llamador y nunca leen antes de escribir:
+`app/features/inventario/service.py` (las de reservas viven en `reservas.py` y `service` las reexporta); todas reciben la conexión de la transacción del llamador y nunca leen antes de escribir:
 | Función | Efecto | BR |
 | --- | --- | --- |
 | `entrada(conn, tipo_item, item_id, cantidad, origen, origen_id, usuario_id, motivo=None)` | suma stock + movimiento ENTRADA | 010 |
@@ -91,6 +91,8 @@ Las cantidades de las respuestas son números JSON (como en PostgREST), no texto
 | `ajuste(conn, tipo_item, item_id, cantidad_nueva, motivo, usuario_id)` | fija el stock al conteo; motivo obligatorio; no baja de lo reservado | 009, 010, 012 |
 | `reservar(conn, producto_id, cantidad) -> Decimal` | todo o nada sobre el disponible, si no `StockInsuficiente`; sin movimiento | 009, 011 |
 | `liberar(conn, producto_id, cantidad)` | resta de lo reservado, nunca más de lo reservado; sin movimiento | 009 |
+| `reservar_disponible(conn, producto_id, cantidad) -> Decimal` | reserva lo disponible hasta `cantidad` (puede ser 0) en un UPDATE con la fila bloqueada; devuelve lo reservado; sin movimiento | 022 |
+| `despachar_reservado(conn, producto_id, cantidad, origen, origen_id, usuario_id, motivo=None)` | baja `stock_actual` y `stock_reservado` en el mismo UPDATE (si hay tanto reservado, si no `StockInsuficiente`) y registra la SALIDA | 025 |
 
 `app/features/inventario/catalogo.py` (sin cambios de stock):
 | Función | Efecto | BR |
