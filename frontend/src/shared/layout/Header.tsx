@@ -28,7 +28,7 @@ export function Header({ nombre, correo, onAbrirMenu }: HeaderProps) {
         <Menu size={20} aria-hidden />
       </button>
       <div className="flex-1">
-        <p className="text-[28px] leading-9 font-semibold">
+        <p className="text-[22px] leading-7 font-semibold md:text-[28px] md:leading-9">
           Hola {primerNombre} <span aria-hidden>👋</span>
         </p>
         <p className="text-[13px] text-muted">{saludoSegunHora()}</p>
