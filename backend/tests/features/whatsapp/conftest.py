@@ -2,12 +2,21 @@ import hashlib
 import hmac
 import json
 from collections.abc import Iterator
+from uuid import uuid4
 
 import pytest
+from psycopg.rows import DictRow
 from pydantic import SecretStr
 
 from app.core.config import Settings, get_settings
 from app.main import app
+from tests.conftest import Conn
+from tests.features.pedidos.conftest import (  # noqa: F401 (fixtures reutilizados)
+    crear_cliente,
+    crear_material,
+    crear_producto,
+    insertar_producto,
+)
 
 SECRETO = "secreto-de-prueba"
 TOKEN = "token-de-prueba"
@@ -54,3 +63,31 @@ def notificacion(*mensajes: dict[str, object], statuses: bool = False) -> bytes:
         "entry": [{"id": "1", "changes": [{"field": "messages", "value": valor}]}],
     }
     return json.dumps(cuerpo).encode()
+
+
+def telefono_nuevo() -> str:
+    """Solo dígitos, como lo envía Meta; único para no chocar con datos de la base."""
+    return f"519{uuid4().int % 10**8:08d}"
+
+
+def wa_id() -> str:
+    return f"wamid.{uuid4().hex}"
+
+
+async def borradores_de(conn: Conn, telefono: str) -> list[DictRow]:
+    cur = await conn.execute(
+        "select p.id, p.cliente_id, p.origen, p.estado, p.texto_original, p.creado_por, "
+        "count(m.id) as mensajes "
+        "from public.pedidos p join public.mensajes_whatsapp m on m.pedido_id = p.id "
+        "where m.telefono = %s group by p.id order by p.creado_en",
+        ("+" + telefono,),
+    )
+    return await cur.fetchall()
+
+
+async def mensajes_de(conn: Conn, telefono: str) -> list[DictRow]:
+    cur = await conn.execute(
+        "select texto, pedido_id from public.mensajes_whatsapp where telefono = %s",
+        ("+" + telefono,),
+    )
+    return await cur.fetchall()
