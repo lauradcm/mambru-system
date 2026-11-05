@@ -18,7 +18,7 @@
 - [x] **5.6 Entrega, pago, cancelación, devolución (3 h).** Endpoints de `04-api-contracts.md`, cada uno en una transacción (BR-025 a BR-028). El comprobante es un PDF simple o una vista imprimible con la leyenda de RN-07.
 - [x] **5.7 Lista y formulario de pedido (2–3 h).** Pestañas por estado, nuevo pedido con buscador de cliente, filas con disponibilidad en vivo ("Disponible: 120" o "Faltan 30, requiere producción"), entrega inmediata o programada.
 - [x] **5.8 Tablero de comandas (2–3 h).** Kanban de 5 columnas con suscripción Realtime (las tarjetas se mueven solas), animación `layout` de Motion, acciones directas por tarjeta para el Trabajador.
-- [ ] **5.9 Entrega y pago (2 h).** Pantalla "Registrar entrega" con pago opcional y comprobante.
+- [x] **5.9 Entrega y pago (2 h).** Pantalla "Registrar entrega" con pago opcional y comprobante.
 
 ## Criterios de aceptación
 1. Dos pedidos simultáneos por el último stock: solo uno lo reserva; el otro queda en `REQUIERE_PRODUCCION` (RNF-07).
