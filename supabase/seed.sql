@@ -139,14 +139,6 @@ select 'PRODUCTO', a.id, 'AJUSTE', a.stock_actual, a.stock_actual,
   'Inventario inicial (datos de ejemplo)', 'AJUSTE', 'a0000000-0000-4000-8000-000000000001'
 from actualizados a;
 
--- BR-012: el pegamento empieza bajo su mínimo; su alerta (como la crearía la API).
-insert into public.alertas (tipo, ref_id, mensaje)
-select 'STOCK_MINIMO', m.id,
-  format('%s está bajo su mínimo: quedan %s %s (mínimo %s).',
-    m.nombre, m.stock_actual::float8, m.unidad, m.stock_minimo::float8)
-from public.materiales m
-where m.id = 'b0000000-0000-4000-8000-000000000004' and m.stock_actual < m.stock_minimo
-on conflict (tipo, ref_id) where not leida do nothing;
 
 -- ── Fase 3 · Compras ──────────────────────────────────────────────────────────────────────────
 -- RUC de prueba (11 dígitos, no corresponden a empresas reales).
@@ -214,3 +206,77 @@ insert into public.compra_items (compra_id, material_id, cantidad, precio_unitar
   ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000005', 20, 4.5000),
   ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000008', 100, 1.5000)
 on conflict (compra_id, material_id) do nothing;
+
+-- ── Fase 4 · Producción ───────────────────────────────────────────────────────────────────────
+-- Metas por producto y periodo (BR-019), vigentes desde una fecha fija para ser idempotentes.
+insert into public.metas_produccion (producto_id, periodo, cantidad, vigente_desde)
+select ('c0000000-0000-4000-8000-00000000000' || v.p)::uuid, v.periodo::public.periodo_meta,
+  v.cantidad, date '2026-01-01'
+from (values
+  (1, 'DIARIA', 200), (1, 'SEMANAL', 1000), (1, 'MENSUAL', 4000),   -- Bolsa kraft mediana
+  (2, 'DIARIA', 100), (2, 'SEMANAL', 500),  (2, 'MENSUAL', 2000),   -- Bolsa impresa
+  (3, 'DIARIA', 30),  (3, 'SEMANAL', 150),  (3, 'MENSUAL', 600),    -- Caja de regalo
+  (4, 'DIARIA', 300), (4, 'SEMANAL', 1500), (4, 'MENSUAL', 6000),   -- Sobre manila
+  (5, 'DIARIA', 20),  (5, 'SEMANAL', 100),  (5, 'MENSUAL', 400)     -- Block impreso
+) as v (p, periodo, cantidad)
+on conflict (producto_id, periodo, vigente_desde) do nothing;
+
+-- Tres lotes terminados en el mes de la primera siembra, con sus movimientos (como los dejaría
+-- la API: SALIDA por CONSUMO de cada material y ENTRADA por PRODUCCION del producto, BR-010).
+do $$
+declare
+  trabajador constant uuid := 'a0000000-0000-4000-8000-000000000002';
+  l record;
+  c record;
+  stock numeric;
+begin
+  for l in
+    select * from (values
+      ('10000000-0000-4000-8000-000000000001'::uuid, 'c0000000-0000-4000-8000-000000000001'::uuid,
+       100::numeric, 98::numeric, '2 bolsas con el asa despegada', interval '3 days'),
+      ('10000000-0000-4000-8000-000000000002'::uuid, 'c0000000-0000-4000-8000-000000000002'::uuid,
+       50::numeric, 50::numeric, null, interval '1 day'),
+      ('10000000-0000-4000-8000-000000000003'::uuid, 'c0000000-0000-4000-8000-000000000004'::uuid,
+       200::numeric, 200::numeric, null, interval '2 hours')
+    ) as v (id, producto, planificada, producida, causa, hace)
+    where not exists (select 1 from public.lotes x where x.id = v.id)
+  loop
+    insert into public.lotes (id, producto_id, origen, cantidad_planificada, cantidad_producida,
+      causa_diferencia, estado, creado_por, creado_en, terminado_en)
+    values (l.id, l.producto, 'STOCK', l.planificada, l.producida, l.causa, 'TERMINADO',
+      trabajador,
+      -- Dentro del mes actual aunque hoy sea día 1.
+      greatest(date_trunc('month', now()), now() - l.hace - interval '1 hour'),
+      greatest(date_trunc('month', now()), now() - l.hace));
+
+    for c in select r.material_id, r.cantidad_por_unidad * l.planificada as cantidad
+             from public.recetas r where r.producto_id = l.producto
+    loop
+      insert into public.lote_consumos (lote_id, material_id, cantidad_esperada, cantidad_real)
+      values (l.id, c.material_id, c.cantidad, c.cantidad);
+      update public.materiales set stock_actual = stock_actual - c.cantidad
+        where id = c.material_id returning stock_actual into stock;
+      insert into public.movimientos_inventario (tipo_item, material_id, tipo, cantidad,
+        stock_resultante, origen, origen_id, creado_por)
+      values ('MATERIAL', c.material_id, 'SALIDA', c.cantidad, stock, 'CONSUMO', l.id, trabajador);
+    end loop;
+
+    update public.productos set stock_actual = stock_actual + l.producida,
+      lotes_desde_cambio_diseno = lotes_desde_cambio_diseno + (case when es_impreso then 1 else 0 end)
+      where id = l.producto returning stock_actual into stock;
+    insert into public.movimientos_inventario (tipo_item, producto_id, tipo, cantidad,
+      stock_resultante, origen, origen_id, creado_por)
+    values ('PRODUCTO', l.producto, 'ENTRADA', l.producida, stock, 'PRODUCCION', l.id, trabajador);
+  end loop;
+end $$;
+
+-- BR-012: alertas de los materiales que quedaron bajo su mínimo (como las crearía la API). Solo
+-- si nunca tuvieron una: repetir el seed no revive las que ya se marcaron como leídas.
+insert into public.alertas (tipo, ref_id, mensaje)
+select 'STOCK_MINIMO', m.id,
+  format('%s está bajo su mínimo: quedan %s %s (mínimo %s).',
+    m.nombre, m.stock_actual::float8, m.unidad, m.stock_minimo::float8)
+from public.materiales m
+where m.stock_actual < m.stock_minimo
+  and not exists (select 1 from public.alertas a where a.tipo = 'STOCK_MINIMO' and a.ref_id = m.id)
+on conflict (tipo, ref_id) where not leida do nothing;

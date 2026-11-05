@@ -10,7 +10,7 @@
 `supabase/migrations/0005_produccion.sql`, `backend/app/features/produccion/`, `frontend/src/features/produccion/`.
 
 ## Tareas
-- [ ] **4.1 Migración (1–2 h).** `lotes` (sin FK a pedidos aún), `lote_consumos`, `mermas`, `metas_produccion`, RLS.
+- [x] **4.1 Migración (1–2 h).** `lotes` (sin FK a pedidos aún), `lote_consumos`, `mermas`, `metas_produccion`, RLS.
 - [ ] **4.2 Lotes en API (2–3 h).** `POST /lotes` calcula materiales esperados con la receta, devuelve faltantes sin bloquear, incrementa `lotes_desde_cambio_diseno` si el producto es impreso y, al llegar a 2, crea la alerta `RENOVACION_DISENO` (BR-018). `POST /lotes/{id}/consumo` (BR-015) y `POST /lotes/{id}/produccion` (BR-016) usan `inventario.service`.
 - [ ] **4.3 Mermas y avance (1–2 h).** `POST /mermas` (BR-017); `GET /produccion/avance` (BR-019).
 - [ ] **4.4 Pantalla de producción (2 h).** Tarjetas de resumen, tabla de lotes con diferencia y origen, gráfico "Avance frente a la meta" con selector de periodo. Metas con CRUD directo (Administrador).

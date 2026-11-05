@@ -234,6 +234,8 @@ create table lotes (
   cantidad_planificada numeric(12,3) not null check (cantidad_planificada > 0),
   cantidad_producida numeric(12,3) check (cantidad_producida >= 0),
   causa_diferencia text,
+  -- Planificado − producido (positivo = faltó). La guarda la base al registrar la producción.
+  diferencia numeric(12,3) generated always as (cantidad_planificada - cantidad_producida) stored,
   estado estado_lote not null default 'EN_PROCESO',
   creado_por uuid not null references perfiles,
   creado_en timestamptz not null default now(),
@@ -242,8 +244,8 @@ create table lotes (
 create table lote_consumos (
   lote_id uuid references lotes on delete cascade,
   material_id uuid references materiales,
-  cantidad_esperada numeric(12,3) not null,
-  cantidad_real numeric(12,3),
+  cantidad_esperada numeric(12,3) not null check (cantidad_esperada > 0),
+  cantidad_real numeric(12,3) check (cantidad_real >= 0),  -- nula hasta registrar el consumo
   primary key (lote_id, material_id)
 );
 create table mermas (
