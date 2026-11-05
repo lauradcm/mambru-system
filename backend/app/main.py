@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core import db
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.features.compras.router import router as compras_router
 from app.features.inventario.router import router as inventario_router
 from app.features.usuarios.router import router as usuarios_router
 
@@ -28,6 +29,7 @@ async def health() -> dict[str, bool]:
 
 api.include_router(usuarios_router)
 api.include_router(inventario_router)
+api.include_router(compras_router)
 
 
 def create_app() -> FastAPI:
