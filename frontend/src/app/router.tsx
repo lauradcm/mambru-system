@@ -1,10 +1,21 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
-import { UiPage } from '@/app/dev/UiPage'
+import { AppLayout } from '@/app/AppLayout'
 import { authRoutes, authRutasProtegidas, ProtectedRoute } from '@/features/auth'
-import { sistemaRoutes } from '@/features/sistema'
+import { dashboardRoutes } from '@/features/dashboard'
+import { seccionesPendientes } from '@/shared/config/navigation'
+import { ProximamentePage } from '@/shared/layout/ProximamentePage'
 import type { RutaProtegida } from '@/shared/types/rutas'
 
-const privadas: RutaProtegida[] = [...sistemaRoutes, ...authRutasProtegidas]
+const FASE_ACTUAL = 1
+
+// Módulos de fases futuras: misma protección por rol y un marcador de posición.
+const proximamente: RutaProtegida[] = seccionesPendientes(FASE_ACTUAL).map((s) => ({
+  path: s.path,
+  roles: s.roles,
+  element: <ProximamentePage titulo={s.label} fase={s.fase} />,
+}))
+
+const privadas: RutaProtegida[] = [...dashboardRoutes, ...authRutasProtegidas, ...proximamente]
 
 const protegidas: RouteObject[] = privadas.map(({ path, element, roles }) => ({
   path,
@@ -13,8 +24,13 @@ const protegidas: RouteObject[] = privadas.map(({ path, element, roles }) => ({
 
 export const router = createBrowserRouter([
   ...authRoutes,
-  { element: <ProtectedRoute />, children: protegidas },
-  // Temporal (fase 0): catálogo de componentes; se borra en la fase 1.
-  { path: '/_ui', element: <UiPage /> },
+  {
+    element: (
+      <ProtectedRoute>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: protegidas,
+  },
   { path: '*', element: <Navigate to="/" replace /> },
 ])
