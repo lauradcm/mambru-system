@@ -37,7 +37,7 @@ Adaptación: el desarrollo usa un proyecto Supabase en la nube (R-04), así que 
 | 1 | `npm run dev` levanta web (5173) y API (8000) sin errores. `db:push`, `db:types` y `rpc('version_db')` contra la nube quedan pendientes de las credenciales; `0001_base.sql` se probó en un Postgres 17 desechable (aplica sin errores; `anon` ejecuta `version_db`). | Parcial: falta enlazar Supabase |
 | 2 | `curl :8000/api/v1/health` → `{"ok":true}`; `curl :8000/docs` → 200; `curl :5173` sirve la app; test `InicioPage.test.tsx` renderiza logo, "En línea" y "Supabase no configurado". | Cumplido (versión de Postgres pendiente) |
 | 3 | `--color-primary` cambiado a `#123456` → `vite build` emite `--color-primary:#123456` y `.bg-primary{background-color:var(--color-primary)}` (clase del `Button` primario, comprobada en `Button.test.tsx`); revertido. | Cumplido |
-| 4 | `npm run check` en verde (Biome, `tsc -b`, 6 tests de Vitest, Ruff check + format, 2 tests de pytest). CI: ver el run de la rama `fase-0-scaffold`. | Ver CI |
+| 4 | `npm run check` en verde (Biome, `tsc -b`, 6 tests de Vitest, Ruff check + format, 2 tests de pytest). CI en verde: run 41948056517 de `fase-0-scaffold` (jobs Frontend y Backend en success). | Cumplido |
 | 5 | `git ls-files` solo contiene `.env.example`; `git grep` sin claves `sb_secret_`/`sb_publishable_` ni JWT. | Cumplido |
 
 ## Tests mínimos
