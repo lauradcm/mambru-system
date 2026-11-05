@@ -21,7 +21,6 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-14 | Región del proyecto Supabase. | El proyecto de desarrollo está en us-west-2 (Oregón), no en sa-east-1. Para producción, crear el proyecto en São Paulo (`sa-east-1`), más cerca de Lima. | MIKLAM | Latencia (RNF-05) |
 | Q-15 | Carga de la fuente Outfit. | ASUNCIÓN: `<link>` de Google Fonts en `index.html` (sin `@fontsource`, para no sumar librerías). Requiere internet. | — | Bajo |
 | Q-16 | `cn.ts` sin `clsx` ni `tailwind-merge` (no están en el stack). | ASUNCIÓN: helper propio que une clases; las variantes no se pisan entre sí. | — | Bajo |
-| Q-19 | En Codespaces desde el navegador, `localhost:8000` no es accesible. | ASUNCIÓN: `.env` con localhost (VS Code de escritorio o reenvío de puertos); en Codespaces web usar la URL `*.app.github.dev` en `VITE_API_URL` y `CORS_ORIGINS`. | — | Bajo |
 | Q-20 | `06-folder-structure.md` nombra la raíz `mambru-erp/`; el repositorio es `mambru-system`. | ASUNCIÓN: solo es el nombre; la estructura interna se respeta. | — | Ninguno |
 | Q-23 | Criterio 4 de la fase 1 pide ver el correo en Mailpit, que no existe en la nube. El SMTP integrado de Supabase solo envía a miembros del equipo del proyecto (y pocos correos por hora). | ASUNCIÓN: en desarrollo se verifica con `auth/v1/admin/generate_link`; antes de producción, configurar un SMTP propio (Resend, SES…) en Authentication → SMTP. | MIKLAM | Medio: sin SMTP propio nadie fuera del equipo recibe el correo |
 | Q-24 | `supabase db push --include-seed` solo siembra un archivo una vez. | ASUNCIÓN: `npm run db:push` aplica migraciones y luego siempre `seed.sql` (idempotente) con `psql` en Docker; `npm run db:seed` lo repite solo. | — | Ninguno |
@@ -43,3 +42,4 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | R-06 | Q-18: `0002_perfiles.sql` revoca `version_db()` a `anon`; la prueba de humo de la fase 0 se eliminó. | 2026-11-05 |
 | R-07 | Q-22: los tests de backend con base usan la de `DATABASE_URL` en una transacción revertida y se saltan sin ella (CI). Los de JWT usan una clave EC local. | 2026-11-05 |
 | R-08 | Q-21: la feature temporal `features/sistema/` de la prueba de humo se eliminó en la fase 1. | 2026-11-05 |
+| R-09 | Q-19: el servidor de Vite reenvía `/api` a FastAPI (`VITE_API_URL=/api/v1`), así la app funciona en localhost y en la URL `*.app.github.dev` de Codespaces sin CORS. | 2026-11-05 |
