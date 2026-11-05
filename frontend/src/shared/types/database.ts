@@ -117,6 +117,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lote_consumos": {
+                  Row: {
+                    "cantidad_esperada": number,"cantidad_real": number | null,"lote_id": string,"material_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad_esperada": number,"cantidad_real"?: number | null,"lote_id": string,"material_id": string
+                  }
+                  Update: {
+                    "cantidad_esperada"?: number,"cantidad_real"?: number | null,"lote_id"?: string,"material_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lote_consumos_lote_id_fkey"
+      columns: ["lote_id"]
+isOneToOne: false
+      referencedRelation: "lotes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lote_consumos_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lotes": {
+                  Row: {
+                    "cantidad_planificada": number,"cantidad_producida": number | null,"causa_diferencia": string | null,"creado_en": string,"creado_por": string,"diferencia": number | null,"estado": Database["public"]['Enums']["estado_lote"],"id": string,"numero": string,"origen": Database["public"]['Enums']["origen_lote"],"pedido_id": string | null,"producto_id": string,"terminado_en": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad_planificada": number,"cantidad_producida"?: number | null,"causa_diferencia"?: string | null,"creado_en"?: string,"creado_por": string,"diferencia"?: never,"estado"?: Database["public"]['Enums']["estado_lote"],"id"?: string,"numero"?: string,"origen": Database["public"]['Enums']["origen_lote"],"pedido_id"?: string | null,"producto_id": string,"terminado_en"?: string | null
+                  }
+                  Update: {
+                    "cantidad_planificada"?: number,"cantidad_producida"?: number | null,"causa_diferencia"?: string | null,"creado_en"?: string,"creado_por"?: string,"diferencia"?: never,"estado"?: Database["public"]['Enums']["estado_lote"],"id"?: string,"numero"?: string,"origen"?: Database["public"]['Enums']["origen_lote"],"pedido_id"?: string | null,"producto_id"?: string,"terminado_en"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lotes_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lotes_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lotes_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"materiales": {
                   Row: {
                     "activo": boolean,"codigo": string,"creado_en": string,"id": string,"nombre": string,"stock_actual": number,"stock_minimo": number,"unidad": string
@@ -130,6 +188,76 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"mermas": {
+                  Row: {
+                    "cantidad": number,"causa": string,"creado_en": string,"creado_por": string,"id": string,"lote_id": string | null,"material_id": string | null,"producto_id": string | null,"tipo_item": Database["public"]['Enums']["tipo_item"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"causa": string,"creado_en"?: string,"creado_por": string,"id"?: string,"lote_id"?: string | null,"material_id"?: string | null,"producto_id"?: string | null,"tipo_item": Database["public"]['Enums']["tipo_item"]
+                  }
+                  Update: {
+                    "cantidad"?: number,"causa"?: string,"creado_en"?: string,"creado_por"?: string,"id"?: string,"lote_id"?: string | null,"material_id"?: string | null,"producto_id"?: string | null,"tipo_item"?: Database["public"]['Enums']["tipo_item"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mermas_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mermas_lote_id_fkey"
+      columns: ["lote_id"]
+isOneToOne: false
+      referencedRelation: "lotes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mermas_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mermas_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mermas_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"metas_produccion": {
+                  Row: {
+                    "cantidad": number,"id": string,"periodo": Database["public"]['Enums']["periodo_meta"],"producto_id": string,"vigente_desde": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"id"?: string,"periodo": Database["public"]['Enums']["periodo_meta"],"producto_id": string,"vigente_desde"?: string
+                  }
+                  Update: {
+                    "cantidad"?: number,"id"?: string,"periodo"?: Database["public"]['Enums']["periodo_meta"],"producto_id"?: string,"vigente_desde"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "metas_produccion_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "metas_produccion_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"movimientos_inventario": {
                   Row: {
@@ -352,7 +480,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_compra": "PENDIENTE"|"PARCIAL"|"RECIBIDA","origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
+            "estado_compra": "PENDIENTE"|"PARCIAL"|"RECIBIDA","estado_lote": "EN_PROCESO"|"TERMINADO","origen_lote": "PEDIDO"|"STOCK","origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","periodo_meta": "DIARIA"|"SEMANAL"|"MENSUAL","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -468,7 +596,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "estado_compra": ["PENDIENTE", "PARCIAL", "RECIBIDA"],"origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
+            "estado_compra": ["PENDIENTE", "PARCIAL", "RECIBIDA"],"estado_lote": ["EN_PROCESO", "TERMINADO"],"origen_lote": ["PEDIDO", "STOCK"],"origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"periodo_meta": ["DIARIA", "SEMANAL", "MENSUAL"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
           }
         }
 } as const

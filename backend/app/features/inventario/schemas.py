@@ -58,3 +58,12 @@ class MovimientoOut(BaseModel):
     origen_id: UUID | None
     creado_por: UUID
     creado_en: datetime
+
+
+class DisenoOut(BaseModel):
+    """BR-018: estado del diseño impreso de un producto."""
+
+    id: UUID
+    nombre: str
+    es_impreso: bool
+    lotes_desde_cambio_diseno: int

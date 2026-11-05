@@ -28,6 +28,17 @@ export const qk = {
         : ([...qk.inventario.all, 'movimientos'] as const),
     alertas: () => [...qk.inventario.all, 'alertas'] as const,
   },
+  produccion: {
+    all: ['produccion'] as const,
+    lotes: (filtros?: object) =>
+      filtros
+        ? ([...qk.produccion.all, 'lotes', filtros] as const)
+        : ([...qk.produccion.all, 'lotes'] as const),
+    lote: (id: string) => [...qk.produccion.all, 'lote', id] as const,
+    resumen: () => [...qk.produccion.all, 'resumen'] as const,
+    avance: (periodo: string) => [...qk.produccion.all, 'avance', periodo] as const,
+    metas: () => [...qk.produccion.all, 'metas'] as const,
+  },
   usuarios: {
     all: ['usuarios'] as const,
     lista: () => [...qk.usuarios.all, 'lista'] as const,

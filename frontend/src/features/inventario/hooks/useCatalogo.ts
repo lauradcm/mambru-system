@@ -23,5 +23,6 @@ export function useReceta(productoId: string) {
   return useQuery({
     queryKey: qk.inventario.receta(productoId),
     queryFn: () => listarReceta(productoId),
+    enabled: Boolean(productoId),
   })
 }

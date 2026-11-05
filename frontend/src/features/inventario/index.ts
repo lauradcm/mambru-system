@@ -1,4 +1,4 @@
 export { CampanaAlertas } from './components/CampanaAlertas'
-export { useMateriales } from './hooks/useCatalogo'
+export { useMateriales, useProductos, useReceta } from './hooks/useCatalogo'
 export { inventarioRoutes } from './routes'
-export type { Material } from './types/inventario.types'
+export type { Material, RecetaItem } from './types/inventario.types'
