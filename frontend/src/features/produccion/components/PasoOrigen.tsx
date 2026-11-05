@@ -1,8 +1,21 @@
 import type { OrigenLote } from '@/features/produccion/types/produccion.types'
 import { cn } from '@/shared/lib/cn'
 
-const OPCIONES: { valor: OrigenLote; titulo: string; detalle: string; deshabilitada?: boolean }[] =
-  [
+interface PasoOrigenProps {
+  origen: OrigenLote
+  onCambiar: (o: OrigenLote) => void
+  /** Código del pedido si se llegó desde "Crear lote" de un pedido confirmado. */
+  pedido?: string
+}
+
+/** Paso 2: el origen del lote, como dos tarjetas grandes de opción única. */
+export function PasoOrigen({ origen, onCambiar, pedido }: PasoOrigenProps) {
+  const opciones: {
+    valor: OrigenLote
+    titulo: string
+    detalle: string
+    deshabilitada?: boolean
+  }[] = [
     {
       valor: 'STOCK',
       titulo: 'Para stock',
@@ -11,24 +24,17 @@ const OPCIONES: { valor: OrigenLote; titulo: string; detalle: string; deshabilit
     {
       valor: 'PEDIDO',
       titulo: 'Para un pedido',
-      // Q-45: los pedidos llegan en la fase 5; hasta entonces no hay a cuál asociarlo.
-      detalle: 'Disponible cuando existan los pedidos (fase 5).',
-      deshabilitada: true,
+      // Q-45: el lote de pedido se crea desde "Crear lote" del pedido, que trae su id.
+      detalle: pedido
+        ? `Lo producido se reserva para el pedido ${pedido}.`
+        : 'Se crea desde un pedido que requiere producción.',
+      deshabilitada: !pedido,
     },
   ]
-
-/** Paso 2: el origen del lote, como dos tarjetas grandes de opción única. */
-export function PasoOrigen({
-  origen,
-  onCambiar,
-}: {
-  origen: OrigenLote
-  onCambiar: (o: OrigenLote) => void
-}) {
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-base font-semibold">¿Para qué es este lote?</legend>
-      {OPCIONES.map((o) => (
+      {opciones.map((o) => (
         <label
           key={o.valor}
           className={cn(

@@ -16,7 +16,7 @@
 - [x] **5.4 Confirmar pedido (2–3 h).** `POST /pedidos/{id}/confirmar` en una transacción: reserva por ítem con `inventario.service.reservar`, crea la comanda con prioridad (BR-023) y estado según faltantes (BR-022). Validador de transiciones único en `pedidos/service.py` (BR-024).
 - [x] **5.5 Comandas (2 h).** `POST /comandas/{id}/estado`, con historial. Conecta `produccion.service.registrar_produccion` para reservar lo producido y pasar la comanda a `EN_ALISTAMIENTO` cuando el lote es de origen pedido.
 - [x] **5.6 Entrega, pago, cancelación, devolución (3 h).** Endpoints de `04-api-contracts.md`, cada uno en una transacción (BR-025 a BR-028). El comprobante es un PDF simple o una vista imprimible con la leyenda de RN-07.
-- [ ] **5.7 Lista y formulario de pedido (2–3 h).** Pestañas por estado, nuevo pedido con buscador de cliente, filas con disponibilidad en vivo ("Disponible: 120" o "Faltan 30, requiere producción"), entrega inmediata o programada.
+- [x] **5.7 Lista y formulario de pedido (2–3 h).** Pestañas por estado, nuevo pedido con buscador de cliente, filas con disponibilidad en vivo ("Disponible: 120" o "Faltan 30, requiere producción"), entrega inmediata o programada.
 - [ ] **5.8 Tablero de comandas (2–3 h).** Kanban de 5 columnas con suscripción Realtime (las tarjetas se mueven solas), animación `layout` de Motion, acciones directas por tarjeta para el Trabajador.
 - [ ] **5.9 Entrega y pago (2 h).** Pantalla "Registrar entrega" con pago opcional y comprobante.
 

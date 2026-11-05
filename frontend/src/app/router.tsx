@@ -5,6 +5,7 @@ import { clientesRoutes } from '@/features/clientes'
 import { comprasRoutes } from '@/features/compras'
 import { dashboardRoutes } from '@/features/dashboard'
 import { inventarioRoutes } from '@/features/inventario'
+import { pedidosRoutes } from '@/features/pedidos'
 import { produccionRoutes } from '@/features/produccion'
 import { usuariosRoutes } from '@/features/usuarios'
 import { seccionesPendientes } from '@/shared/config/navigation'
@@ -27,6 +28,7 @@ const privadas: RutaProtegida[] = [
   ...comprasRoutes,
   ...produccionRoutes,
   ...clientesRoutes,
+  ...pedidosRoutes,
   ...authRutasProtegidas,
   ...proximamente,
 ]
