@@ -150,10 +150,16 @@ create table alertas (
   leida boolean not null default false,
   creado_en timestamptz not null default now()
 );
+-- BR-012: a lo sumo una alerta no leída por tipo y referencia (el servidor inserta con
+-- `on conflict do nothing`, sin duplicados aunque dos movimientos sean simultáneos).
+create unique index alertas_una_no_leida on alertas (tipo, ref_id) where not leida;
 
 create view v_stock_productos with (security_invoker = true) as
   select p.*, p.stock_actual - p.stock_reservado as stock_disponible from productos p;
 ```
+`0003_inventario.sql` crea además los enums `tipo_item`, `tipo_movimiento`, `origen_movimiento` y `tipo_alerta`, y añade CHECK de texto no vacío en códigos y nombres y `stock_resultante >= 0`. Materiales y productos no se borran (tienen historial): se desactivan con `activo`.
+
+Movimientos manuales (`POST /inventario/movimientos`): se guardan con `origen = 'AJUSTE'` (no hay un origen "manual"); en un `AJUSTE`, `cantidad` es la diferencia absoluta con el stock anterior y `stock_resultante` el conteo físico (open-questions Q-31, Q-32).
 
 ### Compras (fase 3)
 ```sql
@@ -374,10 +380,10 @@ Todas las tablas tienen RLS activado. FastAPI se conecta como `postgres` (no le 
 | --- | --- | --- |
 | perfiles | propio, o todos si `es_admin()` | UPDATE solo de `nombre` en el propio (privilegio por columna); rol y activo solo por `PATCH /usuarios/{id}` |
 | app_config | `es_admin()` | ninguno (se cambia por SQL) |
-| materiales, productos | `es_activo()` | `es_admin()`; **sin** privilegio sobre `stock_actual`, `stock_reservado`, `lotes_desde_cambio_diseno` (BR-013) |
+| materiales, productos | `es_activo()` | INSERT y UPDATE `es_admin()`, sin DELETE; **sin** privilegio sobre `stock_actual`, `stock_reservado`, `lotes_desde_cambio_diseno` (BR-013) |
 | recetas, metas_produccion, proveedores, proveedor_materiales | `es_activo()` (proveedores: `es_admin()`) | `es_admin()` |
 | cotizaciones, compras, compra_items | `es_admin()` (BR-004) | cotizaciones: `es_admin()`; compras: ninguno |
-| recepciones, movimientos_inventario, lotes, lote_consumos, mermas, alertas, comandas, comanda_historial, pedidos, pedido_items, pagos, devoluciones | `es_activo()` | ninguno (solo FastAPI); alertas: UPDATE de `leida` |
+| recepciones, movimientos_inventario, lotes, lote_consumos, mermas, alertas, comandas, comanda_historial, pedidos, pedido_items, pagos, devoluciones | `es_activo()` | ninguno (solo FastAPI; sin privilegio de INSERT/UPDATE/DELETE para `authenticated`); alertas: UPDATE de `leida` |
 | clientes | `es_activo()` | `es_activo()`; trigger impide cambiar `tipo` si no `es_admin()` (BR-020) |
 | ventas, venta_items | `es_admin()` | ninguno |
 | mensajes_whatsapp | `es_activo()` | ninguno |

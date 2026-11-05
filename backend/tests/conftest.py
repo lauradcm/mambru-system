@@ -8,6 +8,7 @@
   confíe en esa clave en lugar del JWKS de Supabase.
 """
 
+import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -15,6 +16,7 @@ from types import SimpleNamespace
 from typing import Any
 from uuid import UUID, uuid4
 
+import httpx
 import jwt
 import psycopg
 import pytest
@@ -125,3 +127,29 @@ def crear_usuario(db_conn: Conn) -> CrearUsuario:
         return uid
 
     return _crear
+
+
+async def como_usuario(conn: Conn, uid: UUID) -> None:
+    """Dentro de una transacción, actúa como el navegador: rol `authenticated` con ese `sub`."""
+    await conn.execute("set local role authenticated")
+    await conn.execute(
+        "select set_config('request.jwt.claims', %s, true)",
+        (json.dumps({"sub": str(uid), "role": "authenticated"}),),
+    )
+
+
+@pytest.fixture
+async def token_admin_real() -> str:
+    """Token real de Supabase del Administrador del seed (se salta sin credenciales)."""
+    settings = get_settings()
+    if not (settings.supabase_url and settings.supabase_secret_key.get_secret_value()):
+        pytest.skip("Sin SUPABASE_URL o SUPABASE_SECRET_KEY: integración omitida.")
+    async with httpx.AsyncClient(base_url=f"{settings.supabase_url}/auth/v1") as c:
+        res = await c.post(
+            "/token",
+            params={"grant_type": "password"},
+            headers={"apikey": settings.supabase_secret_key.get_secret_value()},
+            json={"email": "admin@mambru.test", "password": "Mambru2026!"},
+        )
+    res.raise_for_status()
+    return str(res.json()["access_token"])

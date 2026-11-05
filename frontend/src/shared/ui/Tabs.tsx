@@ -11,9 +11,17 @@ interface TabsProps<T extends string> {
   activa: T
   onCambiar: (id: T) => void
   etiqueta: string
+  /** `lg` (48 px) en las vistas que usa el Trabajador. */
+  size?: 'md' | 'lg'
 }
 
-export function Tabs<T extends string>({ tabs, activa, onCambiar, etiqueta }: TabsProps<T>) {
+export function Tabs<T extends string>({
+  tabs,
+  activa,
+  onCambiar,
+  etiqueta,
+  size = 'md',
+}: TabsProps<T>) {
   return (
     <div role="tablist" aria-label={etiqueta} className="flex flex-wrap gap-2">
       {tabs.map((t) => {
@@ -26,7 +34,8 @@ export function Tabs<T extends string>({ tabs, activa, onCambiar, etiqueta }: Ta
             aria-selected={seleccionada}
             onClick={() => onCambiar(t.id)}
             className={cn(
-              'flex h-11 items-center gap-2 rounded-pill px-4 text-[15px] transition-colors duration-(--duration-fast)',
+              'flex items-center gap-2 rounded-pill px-4 text-[15px] transition-colors duration-(--duration-fast)',
+              size === 'lg' ? 'h-12 text-base' : 'h-11',
               seleccionada ? 'bg-surface font-semibold shadow-card' : 'text-muted hover:text-text',
             )}
           >

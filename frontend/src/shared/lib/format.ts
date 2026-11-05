@@ -23,3 +23,24 @@ export function formatFecha(valor: Date | string): string {
   }
   return fecha.format(typeof valor === 'string' ? new Date(valor) : valor)
 }
+
+const cantidad = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 3 })
+
+/** `1250.5` → `1,250.5`; hasta 3 decimales (cantidades `numeric(12,3)`). */
+export function formatCantidad(valor: number | string): string {
+  return cantidad.format(Number(valor))
+}
+
+const fechaHora = new Intl.DateTimeFormat('es-PE', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: ZONA,
+})
+
+/** Marca de tiempo → `dd/mm/aaaa, hh:mm` en hora de Lima. */
+export function formatFechaHora(valor: string): string {
+  return fechaHora.format(new Date(valor))
+}

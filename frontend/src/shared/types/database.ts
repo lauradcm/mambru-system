@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "app_config": {
+            "alertas": {
+                  Row: {
+                    "creado_en": string,"id": string,"leida": boolean,"mensaje": string,"ref_id": string,"tipo": Database["public"]['Enums']["tipo_alerta"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"id"?: string,"leida"?: boolean,"mensaje": string,"ref_id": string,"tipo": Database["public"]['Enums']["tipo_alerta"]
+                  }
+                  Update: {
+                    "creado_en"?: string,"id"?: string,"leida"?: boolean,"mensaje"?: string,"ref_id"?: string,"tipo"?: Database["public"]['Enums']["tipo_alerta"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"app_config": {
                   Row: {
                     "id": number,"registro_auto_activo": boolean
                   }
@@ -18,6 +32,58 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"materiales": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"creado_en": string,"id": string,"nombre": string,"stock_actual": number,"stock_minimo": number,"unidad": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"creado_en"?: string,"id"?: string,"nombre": string,"stock_actual"?: number,"stock_minimo"?: number,"unidad": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"creado_en"?: string,"id"?: string,"nombre"?: string,"stock_actual"?: number,"stock_minimo"?: number,"unidad"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"movimientos_inventario": {
+                  Row: {
+                    "cantidad": number,"creado_en": string,"creado_por": string,"id": string,"material_id": string | null,"motivo": string | null,"origen": Database["public"]['Enums']["origen_movimiento"],"origen_id": string | null,"producto_id": string | null,"stock_resultante": number,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tipo_item": Database["public"]['Enums']["tipo_item"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"creado_en"?: string,"creado_por": string,"id"?: string,"material_id"?: string | null,"motivo"?: string | null,"origen": Database["public"]['Enums']["origen_movimiento"],"origen_id"?: string | null,"producto_id"?: string | null,"stock_resultante": number,"tipo": Database["public"]['Enums']["tipo_movimiento"],"tipo_item": Database["public"]['Enums']["tipo_item"]
+                  }
+                  Update: {
+                    "cantidad"?: number,"creado_en"?: string,"creado_por"?: string,"id"?: string,"material_id"?: string | null,"motivo"?: string | null,"origen"?: Database["public"]['Enums']["origen_movimiento"],"origen_id"?: string | null,"producto_id"?: string | null,"stock_resultante"?: number,"tipo"?: Database["public"]['Enums']["tipo_movimiento"],"tipo_item"?: Database["public"]['Enums']["tipo_item"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "movimientos_inventario_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_inventario_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_inventario_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "movimientos_inventario_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"perfiles": {
                   Row: {
@@ -33,10 +99,70 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"productos": {
+                  Row: {
+                    "activo": boolean,"categoria": string,"codigo": string,"creado_en": string,"es_impreso": boolean,"id": string,"lotes_desde_cambio_diseno": number,"nombre": string,"precio_venta": number,"stock_actual": number,"stock_reservado": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"categoria": string,"codigo": string,"creado_en"?: string,"es_impreso"?: boolean,"id"?: string,"lotes_desde_cambio_diseno"?: number,"nombre": string,"precio_venta": number,"stock_actual"?: number,"stock_reservado"?: number
+                  }
+                  Update: {
+                    "activo"?: boolean,"categoria"?: string,"codigo"?: string,"creado_en"?: string,"es_impreso"?: boolean,"id"?: string,"lotes_desde_cambio_diseno"?: number,"nombre"?: string,"precio_venta"?: number,"stock_actual"?: number,"stock_reservado"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"recetas": {
+                  Row: {
+                    "cantidad_por_unidad": number,"material_id": string,"producto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad_por_unidad": number,"material_id": string,"producto_id": string
+                  }
+                  Update: {
+                    "cantidad_por_unidad"?: number,"material_id"?: string,"producto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recetas_material_id_fkey"
+      columns: ["material_id"]
+isOneToOne: false
+      referencedRelation: "materiales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recetas_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recetas_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "v_stock_productos": {
+                  Row: {
+                    "activo": boolean,"categoria": string,"codigo": string,"creado_en": string,"es_impreso": boolean,"id": string,"lotes_desde_cambio_diseno": number,"nombre": string,"precio_venta": number,"stock_actual": number,"stock_disponible": number | null,"stock_reservado": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "activo"?: boolean | null,"categoria"?: string | null,"codigo"?: string | null,"creado_en"?: string | null,"es_impreso"?: boolean | null,"id"?: string | null,"lotes_desde_cambio_diseno"?: number | null,"nombre"?: string | null,"precio_venta"?: number | null,"stock_actual"?: number | null,"stock_disponible"?: never,"stock_reservado"?: number | null
+                         }
+                        Update: {
+                           "activo"?: boolean | null,"categoria"?: string | null,"codigo"?: string | null,"creado_en"?: string | null,"es_impreso"?: boolean | null,"id"?: string | null,"lotes_desde_cambio_diseno"?: number | null,"nombre"?: string | null,"precio_venta"?: number | null,"stock_actual"?: number | null,"stock_disponible"?: never,"stock_reservado"?: number | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "es_activo":
@@ -50,7 +176,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "rol_usuario": "ADMINISTRADOR"|"TRABAJADOR"
+            "origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -166,7 +292,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"]
+            "origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
           }
         }
 } as const
