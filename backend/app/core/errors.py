@@ -50,6 +50,10 @@ class Conflicto(AppError):
     codigo, status_code = "CONFLICTO", 409
 
 
+class NoDisponible(AppError):
+    codigo, status_code = "NO_DISPONIBLE", 503
+
+
 _CODIGOS_HTTP = {
     400: ("REGLA_NEGOCIO", "Solicitud inválida."),
     401: ("NO_AUTENTICADO", "Debes iniciar sesión."),
