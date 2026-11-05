@@ -46,7 +46,7 @@ Cada regla tiene un único lugar de implementación (columna **Dónde**). Si una
 | ID | Regla | Origen | Dónde |
 | --- | --- | --- | --- |
 | BR-020 | Solo el Administrador clasifica a un cliente como mayorista o minorista. | RN-06, RF-20 | DB (trigger) |
-| BR-021 | El webhook de WhatsApp solo procesa mensajes con firma válida, nunca procesa dos veces el mismo identificador de mensaje y, si el número no es de un cliente, crea el borrador sin cliente. | RF-22, RNF-04, RNF-08 | API (+ índice único en DB) |
+| BR-021 | El webhook de WhatsApp solo procesa mensajes con firma válida, nunca procesa dos veces el mismo identificador de mensaje y, si el número no es de un cliente, crea el borrador sin cliente. Los mensajes de un mismo número se agregan (`[HH:MM] texto`, hora de Lima) al borrador de WhatsApp de ese número creado hace menos de 2 horas; si no hay, se crea otro. Los mensajes que no son texto se guardan como `[audio]`, `[imagen]`, `[video]`, `[documento]`, `[sticker]`, `[ubicación]`, `[contacto]` o `[mensaje no compatible]` (más el pie de foto si lo trae), sin descargar archivos. Las notificaciones que no son mensajes (estados de entrega, lecturas) se ignoran. | RF-22, RNF-04, RNF-08 | API (+ índice único en DB) |
 | BR-022 | Confirmar un pedido reserva el stock de forma atómica. Si falta stock, reserva lo disponible y la comanda queda en `REQUIERE_PRODUCCION`. | RF-24, RNF-07 | API |
 | BR-023 | La prioridad de una comanda la da su fecha de entrega; las entregas inmediatas van primero. | RN-04 | API |
 | BR-024 | Solo se permiten las transiciones de estado de la tabla de abajo. | Tabla 25 de la tesis | API |

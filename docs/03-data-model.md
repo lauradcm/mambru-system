@@ -383,7 +383,9 @@ create table mensajes_whatsapp (
   pedido_id uuid references pedidos,
   recibido_en timestamptz not null default now()
 );
+-- índices: (telefono, recibido_en desc) para la ventana de Q-69; (pedido_id) para la burbuja.
 ```
+Solo FastAPI escribe (`INSERT … ON CONFLICT (wa_message_id) DO NOTHING RETURNING`). `texto` guarda el texto o la etiqueta de BR-021 (`[audio]`…), sin hora; el borrador acumula las líneas con hora en `pedidos.texto_original`.
 
 ## Seguridad (RLS y privilegios)
 Todas las tablas tienen RLS activado. FastAPI se conecta como `postgres` (no le aplica RLS) y aplica los permisos con `require_role`; el navegador usa el rol `authenticated`.
