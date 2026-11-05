@@ -1,0 +1,1 @@
+export { comandasRoutes } from './routes'

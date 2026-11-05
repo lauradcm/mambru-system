@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useMateriales, useReceta } from '@/features/inventario'
 import { PasoMateriales } from '@/features/produccion/components/PasoMateriales'
 import { PasoOrigen } from '@/features/produccion/components/PasoOrigen'
@@ -24,9 +24,12 @@ export function NuevoLotePage() {
   const crear = useCrearLote()
   const [paso, setPaso] = useState(0)
   const [direccion, setDireccion] = useState(1)
-  const [productoId, setProductoId] = useState('')
-  const [cantidad, setCantidad] = useState('')
-  const [origen, setOrigen] = useState<OrigenLote>('STOCK')
+  // Desde "Crear lote" de un pedido: producto, cantidad y pedido precargados (BR-016).
+  const [params] = useSearchParams()
+  const pedidoId = params.get('pedido') ?? undefined
+  const [productoId, setProductoId] = useState(params.get('producto') ?? '')
+  const [cantidad, setCantidad] = useState(params.get('cantidad') ?? '')
+  const [origen, setOrigen] = useState<OrigenLote>(pedidoId ? 'PEDIDO' : 'STOCK')
   const [intento, setIntento] = useState(false)
   const receta = useReceta(productoId)
   const materiales = useMateriales()
@@ -52,7 +55,12 @@ export function NuevoLotePage() {
   }
   const crearLote = () =>
     crear.mutate(
-      { producto_id: productoId, cantidad_planificada: n, origen },
+      {
+        producto_id: productoId,
+        cantidad_planificada: n,
+        origen,
+        pedido_id: origen === 'PEDIDO' ? pedidoId : undefined,
+      },
       { onSuccess: (lote) => navigate(`${SECCIONES.produccion.path}/lotes/${lote.id}`) },
     )
 
@@ -82,7 +90,13 @@ export function NuevoLotePage() {
                 onCantidad={setCantidad}
               />
             )}
-            {paso === 1 && <PasoOrigen origen={origen} onCambiar={setOrigen} />}
+            {paso === 1 && (
+              <PasoOrigen
+                origen={origen}
+                onCambiar={setOrigen}
+                pedido={pedidoId ? (params.get('codigo') ?? 'elegido') : undefined}
+              />
+            )}
             {paso === 2 &&
               (receta.isPending || materiales.isPending ? (
                 <Skeleton className="h-48 w-full" />

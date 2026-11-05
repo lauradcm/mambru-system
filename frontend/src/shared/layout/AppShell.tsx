@@ -22,8 +22,8 @@ export function AppShell({ secciones, nombre, correo, onSalir, notificaciones }:
   const transicion = { duration: DURACION.lenta, ease: EASE_OUT_SOFT }
 
   return (
-    <div className="min-h-dvh bg-bg lg:pl-60">
-      <aside className="fixed inset-y-0 left-0 hidden lg:block">
+    <div className="min-h-dvh bg-bg lg:pl-60 print:bg-surface print:pl-0">
+      <aside className="fixed inset-y-0 left-0 hidden lg:block print:hidden">
         <Sidebar secciones={secciones} onSalir={onSalir} />
       </aside>
 
@@ -52,7 +52,7 @@ export function AppShell({ secciones, nombre, correo, onSalir, notificaciones }:
         )}
       </AnimatePresence>
 
-      <div className="mx-auto max-w-360 px-4 py-6 md:px-8">
+      <div className="mx-auto max-w-360 px-4 py-6 md:px-8 print:p-0">
         <Header
           nombre={nombre}
           correo={correo}

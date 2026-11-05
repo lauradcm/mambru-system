@@ -86,3 +86,14 @@
     }
   }
 }
+
+/* Impresión (comprobante interno): hoja A4/ticket en blanco; el shell se oculta con print:hidden. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: var(--color-surface);
+  }
+}

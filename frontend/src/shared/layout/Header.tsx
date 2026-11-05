@@ -21,7 +21,7 @@ function iniciales(nombre: string): string {
 export function Header({ nombre, correo, onAbrirMenu, notificaciones }: HeaderProps) {
   const primerNombre = nombre.split(/\s+/)[0] ?? nombre
   return (
-    <header className="flex flex-wrap items-center gap-4 pb-6">
+    <header className="flex flex-wrap items-center gap-4 pb-6 print:hidden">
       <button
         type="button"
         onClick={onAbrirMenu}

@@ -43,7 +43,6 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-42 | El gráfico de historial por proveedor necesita colores de serie, y los tokens de estado no se reutilizan como series (skill dataviz). | ASUNCIÓN: tokens `chart-1..4` en `tokens.css` (paleta validada para daltonismo); como máximo 4 proveedores por gráfico, los más baratos hoy, y la lista con precios al lado como tabla. | Diseñadora | Bajo: 4 tokens |
 | Q-43 | ¿El servidor debe rechazar una compra con un material que el proveedor no ofrece? La interfaz ya los filtra. | ASUNCIÓN: sí, `POST /compras` responde 400; para comprar un material nuevo, primero se agrega al proveedor. | MIKLAM | Bajo |
 | Q-44 | `05-design-system.md` da color a "En proceso" (info) pero no a un lote terminado. | ASUNCIÓN: Terminado = `success` (como Recibida y Entregado). | Diseñadora | Bajo: `features/produccion/lib/etiquetas.ts` |
-| Q-45 | Un lote de origen PEDIDO exige `pedido_id`, pero los pedidos llegan en la fase 5. | ASUNCIÓN: la API ya valida PEDIDO/STOCK (422) y `lotes.pedido_id` existe sin FK; en "Nuevo lote" la opción "Para un pedido" está deshabilitada hasta la fase 5. | — | Ninguno |
 | Q-46 | El criterio 3 pide "guardar la diferencia", pero `lotes` no tenía esa columna. | ASUNCIÓN: `lotes.diferencia` generada (planificado − producido), más CHECK de origen/pedido, de lote terminado y de un solo ítem por merma (agregados a `03-data-model.md`). | — | Ninguno |
 | Q-47 | BR-018 dice "al registrar el segundo lote"; ¿y el tercero si nadie renovó? | ASUNCIÓN: desde el segundo lote, cada lote nuevo intenta crear la alerta, pero nunca hay dos sin leer del mismo producto; "Diseño renovado" (solo impresos) pone el contador en 0 y marca la alerta como leída. | MIKLAM | Bajo |
 | Q-48 | Detalles de consumo y producción no definidos. | ASUNCIÓN: el consumo debe traer cada material del lote una vez (cantidad 0 permitida, sin movimiento); producir 0 se permite con causa (sin entrada); producir más de lo planificado no pide causa (diferencia negativa). | MIKLAM | Bajo |
@@ -61,6 +60,12 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-60 | BR-020 y el alta de clientes por el Trabajador. | ASUNCIÓN: el trigger deja al Trabajador crear solo MINORISTA y nunca cambiar `tipo`; las conexiones sin sesión (FastAPI, seed) no pasan por la regla. El teléfono se guarda como `+51XXXXXXXXX` (CHECK en la base). | — | Ninguno |
 | Q-61 | Pagos de un pedido luego cancelado. | ASUNCIÓN: fuera de alcance (no hay devolución de dinero); el pago queda registrado y el saldo no cambia. | MIKLAM | Medio |
 | Q-62 | El PASO 4 de la fase 5A menciona una colección de Postman que no existe en el repositorio. | ASUNCIÓN: el flujo se prueba con un script httpx contra `localhost:8000` con los tokens reales del seed (equivale a /docs) y se miden los tiempos. | — | Ninguno |
+| Q-63 | Colores de chips que no están en `05-design-system.md`: clasificación del cliente y origen del pedido. | ASUNCIÓN: Mayorista e WhatsApp en `info`; Minorista y Manual en `neutral` (son datos, no estados). | Diseñadora | Bajo |
+| Q-64 | Color de la comanda Pendiente y acento de las columnas del tablero. | ASUNCIÓN: Pendiente `neutral` (acento `muted`), Requiere producción `warning`, En alistamiento `info`, Lista `success` y Entregada `success-text`. | Diseñadora | Bajo: `features/comandas/lib/tablero.ts` |
+| Q-65 | La columna Entregada crecería sin fin. | ASUNCIÓN: el tablero muestra las entregadas de hoy (hora de Lima); el historial queda en Pedidos → Entregados. El filtro por fecha cuenta las inmediatas como de hoy. | MIKLAM | Bajo |
+| Q-66 | "Historial de compras" para el Trabajador, que no lee `ventas` (BR-004). | ASUNCIÓN: el Administrador ve las ventas con su total; el Trabajador ve los pedidos entregados del cliente, sin montos, con su fecha de entrega. | MIKLAM | Bajo |
+| Q-67 | Formato del celular. | ASUNCIÓN: celular peruano de 9 dígitos que empieza con 9 (se aceptan espacios, guiones, `+51` o `51`); los fijos no se admiten por ahora. | MIKLAM | Bajo: `features/clientes/lib/telefono.ts` |
+| Q-68 | ¿Qué acción directa tiene una comanda en Requiere producción? | ASUNCIÓN: ninguna en la tarjeta: sale con un lote de pedido (o desde el detalle si el stock llegó por otra vía, Q-56). Entregada tampoco. | MIKLAM | Bajo |
 
 ## Resueltas
 | # | Decisión | Fecha |
@@ -75,3 +80,4 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | R-08 | Q-21: la feature temporal `features/sistema/` de la prueba de humo se eliminó en la fase 1. | 2026-11-05 |
 | R-09 | Q-19: el servidor de Vite reenvía `/api` a FastAPI (`VITE_API_URL=/api/v1`), así la app funciona en localhost y en la URL `*.app.github.dev` de Codespaces sin CORS. | 2026-11-05 |
 | R-10 | Q-33: BR-022 se cumple con `inventario.service.reservar_disponible` (reserva lo disponible en un UPDATE atómico); `reservar` sigue siendo todo o nada. | 2026-11-05 |
+| R-11 | Q-45: el origen PEDIDO del asistente "Nuevo lote" se habilita cuando se llega desde "Crear lote" de un pedido confirmado (producto, cantidad y pedido precargados). | 2026-11-05 |

@@ -1,0 +1,6 @@
+export { ClienteModal } from './components/ClienteModal'
+export { TipoClienteBadge } from './components/TipoClienteBadge'
+export { useClientes } from './hooks/useClientes'
+export { formatTelefono } from './lib/telefono'
+export { clientesRoutes } from './routes'
+export type { Cliente } from './types/clientes.types'
