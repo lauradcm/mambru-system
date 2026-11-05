@@ -1,0 +1,81 @@
+/*
+ * Tokens de diseño de Mambrú. ÚNICO archivo con valores visuales.
+ * Fuente: docs/design/referencias/ (Figma de Mambrú) — ver docs/05-design-system.md.
+ * Tailwind 4 genera las utilidades a partir de @theme: bg-primary, text-muted, rounded-card, etc.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* Marca (Figma: botón, ítem activo, barra destacada) */
+  --color-primary: #fba84c;
+  --color-primary-hover: #f59a36;
+  --color-primary-soft: #f9e6d1;
+  --color-on-primary: #ffffff;
+
+  /* Superficies y texto (Figma: fondo del dashboard, tarjetas, texto secundario) */
+  --color-bg: #f3f3f3;
+  --color-surface: #ffffff;
+  --color-surface-tint: #f8fcff;
+  --color-text: #1a1a1a;
+  --color-muted: #757575; /* Figma usa #888888; se oscurece para contraste AA 4.5:1 */
+  --color-border: #e6e1da;
+  --color-input-border: #bdbdbd;
+
+  /* Mosaico del login (muestreado de la ilustración) */
+  --color-mosaic-yellow: #ffcf21;
+  --color-mosaic-green: #b3d547;
+  --color-mosaic-blue: #1b9ad9;
+  --color-mosaic-coral: #f99157;
+  --color-mosaic-orange: #f7b25e;
+
+  /* Estados: fondo suave + texto con contraste AA */
+  --color-success: #b3d547;
+  --color-success-soft: #eef6d6;
+  --color-success-text: #4f6b0f;
+  --color-warning: #ffcf21;
+  --color-warning-soft: #fff5cc;
+  --color-warning-text: #7a5c00;
+  --color-info: #1b9ad9;
+  --color-info-soft: #def0fa;
+  --color-info-text: #0d5f88;
+  --color-danger: #d64545;
+  --color-danger-soft: #fbe3e3;
+  --color-danger-text: #9e2a2a;
+
+  /* Tipografía (ASUNCIÓN: Outfit; confirmar en el Figma) */
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radios */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  /* Sombras */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+  --shadow-pop: 0 8px 32px rgb(0 0 0 / 0.12);
+
+  /* Movimiento */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

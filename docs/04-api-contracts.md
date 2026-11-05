@@ -1,0 +1,83 @@
+# 04 · Contratos de la API (FastAPI)
+
+Base: `/api/v1`. JSON en ambos sentidos. Todas las rutas, salvo `/health` y el webhook, exigen `Authorization: Bearer <JWT de Supabase>` y un perfil activo. Columna **Rol**: A = Administrador, T = Trabajador (el Administrador hereda todo lo del Trabajador).
+
+Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabase directo (ver `02-architecture.md`).
+
+## Formato de error
+```json
+{ "error": { "codigo": "STOCK_INSUFICIENTE", "mensaje": "No hay stock suficiente de Caja mediana", "detalle": { "producto_id": "…", "disponible": 20 } } }
+```
+| HTTP | código | Cuándo |
+| --- | --- | --- |
+| 400 | `REGLA_NEGOCIO` | Viola una BR (mensaje explica cuál) |
+| 400 | `TRANSICION_INVALIDA` | Cambio de estado no permitido (BR-024) |
+| 401 | `NO_AUTENTICADO` | Falta token, token vencido o firma inválida |
+| 403 | `SIN_PERMISO` | Rol insuficiente o perfil inactivo |
+| 404 | `NO_ENCONTRADO` | El recurso no existe |
+| 409 | `STOCK_INSUFICIENTE` | Una salida dejaría stock negativo (BR-009) |
+| 409 | `CONFLICTO` | Duplicado o estado concurrente |
+| 422 | `VALIDACION` | Payload inválido (detalle con campos de Pydantic) |
+
+## Endpoints
+### Sistema
+| Método y ruta | Rol | Cuerpo → Respuesta | Fase |
+| --- | --- | --- | --- |
+| `GET /health` | — | → `{ "ok": true }` | 0 |
+| `GET /me` | T | → `{ id, nombre, correo, rol, activo }` | 1 |
+
+### Usuarios
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `PATCH /usuarios/{id}` | A | `{ rol?, activo? }` → perfil | BR-005 | 1 |
+
+### Inventario
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `POST /inventario/movimientos` | T (AJUSTE: ver open-questions) | `{ tipo_item, item_id, tipo, cantidad, motivo? }` → movimiento | BR-009, 010, 012 | 2 |
+
+### Compras
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `POST /compras` | A | `{ proveedor_id, items: [{ material_id, cantidad, precio_unitario }], evidencia_path? }` → compra con total | BR-029 | 3 |
+| `GET /compras/pendientes` | T | → `[{ id, codigo, proveedor, fecha, items: [{ material_id, nombre, unidad, cantidad, cantidad_recibida }] }]` **sin precios** | BR-004 | 3 |
+| `POST /compras/{id}/recepciones` | T | `{ items: [{ material_id, cantidad }] }` → `{ recepcion_id, estado_compra }` | BR-007, 008 | 3 |
+
+### Producción
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `POST /lotes` | T | `{ producto_id, cantidad_planificada, origen, pedido_id? }` → lote con `materiales_esperados` y `faltantes` | BR-014, 018 | 4 |
+| `POST /lotes/{id}/consumo` | T | `{ items: [{ material_id, cantidad_real }] }` → lote | BR-015 | 4 |
+| `POST /lotes/{id}/produccion` | T | `{ cantidad_producida, causa_diferencia? }` → lote terminado | BR-016 | 4 |
+| `POST /mermas` | T | `{ lote_id?, tipo_item, item_id, cantidad, causa }` → merma | BR-017 | 4 |
+| `GET /produccion/avance?periodo=DIARIA\|SEMANAL\|MENSUAL` | A | → `[{ producto_id, nombre, producido, meta, porcentaje }]` | BR-019 | 4 |
+
+### Pedidos
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `POST /pedidos` | T | `{ cliente_id?, tipo_entrega, fecha_entrega?, items: [{ producto_id, cantidad }] }` → pedido BORRADOR | — | 5 |
+| `PUT /pedidos/{id}` | T | igual que arriba (solo BORRADOR) → pedido | BR-024 | 5 |
+| `POST /pedidos/{id}/confirmar` | T | — → `{ pedido, comanda, faltantes: [{ producto_id, cantidad }] }` | BR-022, 023 | 5 |
+| `POST /comandas/{id}/estado` | T | `{ estado }` → comanda | BR-024 | 5 |
+| `POST /pedidos/{id}/entrega` | T | `{ items?: [{ producto_id, cantidad }] }` (vacío = todo) → `{ pedido, venta }` | BR-025 | 5 |
+| `POST /pedidos/{id}/pagos` | T | `{ monto, medio }` → `{ pago, saldo, comprobante }` | BR-026 | 5 |
+| `POST /pedidos/{id}/cancelar` | T | `{ motivo }` → pedido | BR-027 | 5 |
+| `POST /pedidos/{id}/devoluciones` | T | `{ motivo, items: [{ producto_id, cantidad, destino }] }` → devolución | BR-028 | 5 |
+
+### WhatsApp
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `GET /webhook/whatsapp` | Meta | `hub.mode`, `hub.verify_token`, `hub.challenge` → challenge en texto | — | 6 |
+| `POST /webhook/whatsapp` | Meta (firma `X-Hub-Signature-256`) | notificación de Meta → `200` inmediato; procesa en segundo plano | BR-021 | 6 |
+
+### Reportes y planificación
+| Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
+| --- | --- | --- | --- | --- |
+| `POST /ventas/importar` | A | multipart `archivo` (.xlsx o .csv) → `{ importadas }` o 422 con `filas_invalidas` | BR-030 | 7 |
+| `GET /reportes/{tipo}?desde&hasta&comparar_desde&comparar_hasta` | A | `tipo` = inventario \| produccion \| ventas \| mermas → `{ resumen, series, filas }` | — | 7 |
+| `GET /reportes/{tipo}/exportar?formato=pdf\|xlsx&…` | A | → archivo | — | 7 |
+| `GET /demanda/{producto_id}?meses=12` | A | → `{ historico: [{ mes, venta }], estimado: [{ mes, venta }], meta }` | BR-031 | 7 |
+| `GET /dashboard` | T | → indicadores según rol | — | 7 |
+
+## Tiempo de respuesta
+Percentil 95 menor a 3 s con 10 usuarios concurrentes en confirmar pedido, consultar stock y registrar entrega (RNF-05). El webhook responde en menos de 1 s (RNF-06).
