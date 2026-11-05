@@ -119,7 +119,7 @@ sequenceDiagram
 ## Despliegue
 | Entorno | Frontend | Backend | Base de datos |
 | --- | --- | --- | --- |
-| Desarrollo (Codespaces) | Vite dev server | `fastapi dev` | Proyecto Supabase en la nube enlazado con `supabase link`; migraciones con `db push` (R-04) |
+| Desarrollo (Codespaces) | Vite dev server | `fastapi dev` | Proyecto Supabase en la nube; migraciones con `supabase db push --db-url` (R-04) |
 | Producción | Build estático servido por Nginx | FastAPI + Uvicorn en contenedor | Proyecto Supabase en la nube (región más cercana, ASUNCIÓN: São Paulo) |
 
 En producción el VPS de la tesis (capítulo 5.2) ejecuta Nginx (TLS, archivos de React, proxy a `/api`) y la API en Docker Compose. Supabase reemplaza al contenedor de MongoDB y su servicio de respaldos (ver `open-questions.md`).

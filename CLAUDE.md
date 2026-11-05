@@ -13,9 +13,9 @@ ERP web interno para MIKLAM Distribuciones, microempresa peruana que ensambla y 
 
 ## Comandos
 ```bash
-npm run db:link -- --project-ref <ref>   # enlaza el proyecto Supabase en la nube (una vez)
-npm run db:push         # aplica las migraciones pendientes al proyecto enlazado
-npm run db:types        # regenera frontend/src/shared/types/database.ts desde el proyecto enlazado
+npm run db:push         # migraciones pendientes + seed.sql al proyecto de DATABASE_URL (backend/.env)
+npm run db:types        # regenera frontend/src/shared/types/database.ts (requiere Docker)
+# Nunca `supabase db reset` contra la nube: borra la base remota.
 npm run dev             # frontend (5173) + backend (8000) a la vez
 npm run check           # lint + typecheck + tests de front y back
 ```

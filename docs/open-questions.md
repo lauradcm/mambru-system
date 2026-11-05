@@ -34,4 +34,4 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | R-01 | Base de datos y plataforma: Supabase reemplaza MongoDB. | 2026-11-04 |
 | R-02 | Frontend: React + Vite + TypeScript (no Next.js). | 2026-11-04 |
 | R-03 | Backend propio con FastAPI para la lógica de negocio, junto con Supabase. | 2026-11-04 |
-| R-04 | Desarrollo contra un proyecto Supabase en la nube, no Supabase local (Docker). Los scripts `db:*` usan `supabase link` y `db push`; las credenciales se configuran después. | 2026-11-05 |
+| R-04 | Desarrollo contra un proyecto Supabase en la nube, no Supabase local (Docker). Los scripts `db:push`/`db:types` usan `DATABASE_URL` de `backend/.env` (`--db-url`), sin `supabase link`. | 2026-11-05 |

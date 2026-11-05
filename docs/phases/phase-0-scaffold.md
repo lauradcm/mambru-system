@@ -30,12 +30,12 @@
 5. Ningún secreto en el repositorio; existen `frontend/.env.example` y `backend/.env.example` actualizados.
 
 ## Cierre (2026-11-05)
-Adaptación: el desarrollo usa un proyecto Supabase en la nube (R-04), así que `db:start`/`db:reset` se reemplazaron por `db:link`/`db:push`; `db:types` usa `--linked`.
+Adaptación: el desarrollo usa un proyecto Supabase en la nube (R-04), así que `db:start`/`db:reset` se reemplazaron por `db:push` (`supabase db push --db-url` con `DATABASE_URL`); `db:types` usa `--db-url`.
 
 | Criterio | Verificación | Estado |
 | --- | --- | --- |
-| 1 | `npm run dev` levanta web (5173) y API (8000) sin errores. `db:push`, `db:types` y `rpc('version_db')` contra la nube quedan pendientes de las credenciales; `0001_base.sql` se probó en un Postgres 17 desechable (aplica sin errores; `anon` ejecuta `version_db`). | Parcial: falta enlazar Supabase |
-| 2 | `curl :8000/api/v1/health` → `{"ok":true}`; `curl :8000/docs` → 200; `curl :5173` sirve la app; test `InicioPage.test.tsx` renderiza logo, "En línea" y "Supabase no configurado". | Cumplido (versión de Postgres pendiente) |
+| 1 | `npm run db:push` aplicó `0001_base.sql` y el seed al proyecto en la nube; `npm run db:types` generó `database.ts`; `POST /rest/v1/rpc/version_db` con la clave publicable → `PostgreSQL 17.11…`; `npm run dev` levanta web (5173) y API (8000) sin errores. | Cumplido |
+| 2 | `curl :8000/api/v1/health` → `{"ok":true}`; `curl :8000/docs` → 200; `curl :5173` sirve la app; test `InicioPage.test.tsx` renderiza logo, "En línea" y "Supabase no configurado". | Cumplido |
 | 3 | `--color-primary` cambiado a `#123456` → `vite build` emite `--color-primary:#123456` y `.bg-primary{background-color:var(--color-primary)}` (clase del `Button` primario, comprobada en `Button.test.tsx`); revertido. | Cumplido |
 | 4 | `npm run check` en verde (Biome, `tsc -b`, 6 tests de Vitest, Ruff check + format, 2 tests de pytest). CI en verde: run 41948056517 de `fase-0-scaffold` (jobs Frontend y Backend en success). | Cumplido |
 | 5 | `git ls-files` solo contiene `.env.example`; `git grep` sin claves `sb_secret_`/`sb_publishable_` ni JWT. | Cumplido |
