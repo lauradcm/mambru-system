@@ -33,6 +33,66 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"clientes": {
+                  Row: {
+                    "activo": boolean,"creado_en": string,"direccion": string | null,"id": string,"nombre": string,"telefono": string | null,"tipo": Database["public"]['Enums']["tipo_cliente"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"creado_en"?: string,"direccion"?: string | null,"id"?: string,"nombre": string,"telefono"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_cliente"]
+                  }
+                  Update: {
+                    "activo"?: boolean,"creado_en"?: string,"direccion"?: string | null,"id"?: string,"nombre"?: string,"telefono"?: string | null,"tipo"?: Database["public"]['Enums']["tipo_cliente"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"comanda_historial": {
+                  Row: {
+                    "comanda_id": string,"creado_en": string,"creado_por": string | null,"estado": Database["public"]['Enums']["estado_comanda"],"id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comanda_id": string,"creado_en"?: string,"creado_por"?: string | null,"estado": Database["public"]['Enums']["estado_comanda"],"id"?: never
+                  }
+                  Update: {
+                    "comanda_id"?: string,"creado_en"?: string,"creado_por"?: string | null,"estado"?: Database["public"]['Enums']["estado_comanda"],"id"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comanda_historial_comanda_id_fkey"
+      columns: ["comanda_id"]
+isOneToOne: false
+      referencedRelation: "comandas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comanda_historial_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comandas": {
+                  Row: {
+                    "actualizado_en": string,"estado": Database["public"]['Enums']["estado_comanda"],"id": string,"pedido_id": string,"prioridad": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"estado": Database["public"]['Enums']["estado_comanda"],"id"?: string,"pedido_id": string,"prioridad": number
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"estado"?: Database["public"]['Enums']["estado_comanda"],"id"?: string,"pedido_id"?: string,"prioridad"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comandas_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: true
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"compra_items": {
                   Row: {
                     "cantidad": number,"cantidad_recibida": number,"compra_id": string,"id": string,"material_id": string,"precio_unitario": number
@@ -117,6 +177,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"devolucion_items": {
+                  Row: {
+                    "cantidad": number,"destino": Database["public"]['Enums']["destino_devolucion"],"devolucion_id": string,"producto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"destino": Database["public"]['Enums']["destino_devolucion"],"devolucion_id": string,"producto_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"destino"?: Database["public"]['Enums']["destino_devolucion"],"devolucion_id"?: string,"producto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "devolucion_items_devolucion_id_fkey"
+      columns: ["devolucion_id"]
+isOneToOne: false
+      referencedRelation: "devoluciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devolucion_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devolucion_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"devoluciones": {
+                  Row: {
+                    "creado_en": string,"creado_por": string,"id": string,"motivo": string,"pedido_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"creado_por": string,"id"?: string,"motivo": string,"pedido_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"creado_por"?: string,"id"?: string,"motivo"?: string,"pedido_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "devoluciones_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devoluciones_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lote_consumos": {
                   Row: {
                     "cantidad_esperada": number,"cantidad_real": number | null,"lote_id": string,"material_id": string
@@ -160,6 +278,12 @@ isOneToOne: false
       columns: ["creado_por"]
 isOneToOne: false
       referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lotes_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "lotes_producto_id_fkey"
@@ -294,6 +418,90 @@ isOneToOne: false
       columns: ["producto_id"]
 isOneToOne: false
       referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pagos": {
+                  Row: {
+                    "comprobante_numero": string,"creado_en": string,"creado_por": string,"id": string,"medio": Database["public"]['Enums']["medio_pago"],"monto": number,"pedido_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comprobante_numero"?: string,"creado_en"?: string,"creado_por": string,"id"?: string,"medio": Database["public"]['Enums']["medio_pago"],"monto": number,"pedido_id": string
+                  }
+                  Update: {
+                    "comprobante_numero"?: string,"creado_en"?: string,"creado_por"?: string,"id"?: string,"medio"?: Database["public"]['Enums']["medio_pago"],"monto"?: number,"pedido_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pagos_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pagos_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pedido_items": {
+                  Row: {
+                    "cantidad": number,"cantidad_entregada": number,"cantidad_reservada": number,"id": string,"pedido_id": string,"precio_unitario": number,"producto_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"cantidad_entregada"?: number,"cantidad_reservada"?: number,"id"?: string,"pedido_id": string,"precio_unitario": number,"producto_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"cantidad_entregada"?: number,"cantidad_reservada"?: number,"id"?: string,"pedido_id"?: string,"precio_unitario"?: number,"producto_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedido_items_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedido_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedido_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pedidos": {
+                  Row: {
+                    "cliente_id": string | null,"codigo": string,"creado_en": string,"creado_por": string | null,"estado": Database["public"]['Enums']["estado_pedido"],"fecha_entrega": string | null,"id": string,"motivo_cancelacion": string | null,"origen": Database["public"]['Enums']["origen_pedido"],"saldo": number,"texto_original": string | null,"tipo_entrega": Database["public"]['Enums']["tipo_entrega"],"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cliente_id"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega"?: string | null,"id"?: string,"motivo_cancelacion"?: string | null,"origen": Database["public"]['Enums']["origen_pedido"],"saldo"?: number,"texto_original"?: string | null,"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total"?: number
+                  }
+                  Update: {
+                    "cliente_id"?: string | null,"codigo"?: string,"creado_en"?: string,"creado_por"?: string | null,"estado"?: Database["public"]['Enums']["estado_pedido"],"fecha_entrega"?: string | null,"id"?: string,"motivo_cancelacion"?: string | null,"origen"?: Database["public"]['Enums']["origen_pedido"],"saldo"?: number,"texto_original"?: string | null,"tipo_entrega"?: Database["public"]['Enums']["tipo_entrega"],"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedidos_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pedidos_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "perfiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -449,6 +657,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"venta_items": {
+                  Row: {
+                    "cantidad": number,"precio_unitario": number,"producto_id": string,"venta_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cantidad": number,"precio_unitario": number,"producto_id": string,"venta_id": string
+                  }
+                  Update: {
+                    "cantidad"?: number,"precio_unitario"?: number,"producto_id"?: string,"venta_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venta_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venta_items_producto_id_fkey"
+      columns: ["producto_id"]
+isOneToOne: false
+      referencedRelation: "v_stock_productos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venta_items_venta_id_fkey"
+      columns: ["venta_id"]
+isOneToOne: false
+      referencedRelation: "ventas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ventas": {
+                  Row: {
+                    "cliente_id": string | null,"fecha": string,"fuente": Database["public"]['Enums']["fuente_venta"],"id": string,"pedido_id": string | null,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cliente_id"?: string | null,"fecha": string,"fuente"?: Database["public"]['Enums']["fuente_venta"],"id"?: string,"pedido_id"?: string | null,"total": number
+                  }
+                  Update: {
+                    "cliente_id"?: string | null,"fecha"?: string,"fuente"?: Database["public"]['Enums']["fuente_venta"],"id"?: string,"pedido_id"?: string | null,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ventas_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ventas_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: true
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -480,7 +746,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_compra": "PENDIENTE"|"PARCIAL"|"RECIBIDA","estado_lote": "EN_PROCESO"|"TERMINADO","origen_lote": "PEDIDO"|"STOCK","origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","periodo_meta": "DIARIA"|"SEMANAL"|"MENSUAL","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
+            "destino_devolucion": "REINGRESO"|"MERMA","estado_comanda": "PENDIENTE"|"REQUIERE_PRODUCCION"|"EN_ALISTAMIENTO"|"LISTA"|"ENTREGADA"|"CANCELADA","estado_compra": "PENDIENTE"|"PARCIAL"|"RECIBIDA","estado_lote": "EN_PROCESO"|"TERMINADO","estado_pedido": "BORRADOR"|"CONFIRMADO"|"ENTREGADO"|"CANCELADO","fuente_venta": "SISTEMA"|"HISTORICO","medio_pago": "EFECTIVO"|"YAPE"|"PLIN"|"TRANSFERENCIA","origen_lote": "PEDIDO"|"STOCK","origen_movimiento": "COMPRA"|"CONSUMO"|"PRODUCCION"|"MERMA"|"ENTREGA"|"DEVOLUCION"|"AJUSTE","origen_pedido": "WHATSAPP"|"MANUAL","periodo_meta": "DIARIA"|"SEMANAL"|"MENSUAL","rol_usuario": "ADMINISTRADOR"|"TRABAJADOR","tipo_alerta": "STOCK_MINIMO"|"RENOVACION_DISENO","tipo_cliente": "MAYORISTA"|"MINORISTA","tipo_entrega": "INMEDIATA"|"PROGRAMADA","tipo_item": "MATERIAL"|"PRODUCTO","tipo_movimiento": "ENTRADA"|"SALIDA"|"AJUSTE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -596,7 +862,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "estado_compra": ["PENDIENTE", "PARCIAL", "RECIBIDA"],"estado_lote": ["EN_PROCESO", "TERMINADO"],"origen_lote": ["PEDIDO", "STOCK"],"origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"periodo_meta": ["DIARIA", "SEMANAL", "MENSUAL"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
+            "destino_devolucion": ["REINGRESO", "MERMA"],"estado_comanda": ["PENDIENTE", "REQUIERE_PRODUCCION", "EN_ALISTAMIENTO", "LISTA", "ENTREGADA", "CANCELADA"],"estado_compra": ["PENDIENTE", "PARCIAL", "RECIBIDA"],"estado_lote": ["EN_PROCESO", "TERMINADO"],"estado_pedido": ["BORRADOR", "CONFIRMADO", "ENTREGADO", "CANCELADO"],"fuente_venta": ["SISTEMA", "HISTORICO"],"medio_pago": ["EFECTIVO", "YAPE", "PLIN", "TRANSFERENCIA"],"origen_lote": ["PEDIDO", "STOCK"],"origen_movimiento": ["COMPRA", "CONSUMO", "PRODUCCION", "MERMA", "ENTREGA", "DEVOLUCION", "AJUSTE"],"origen_pedido": ["WHATSAPP", "MANUAL"],"periodo_meta": ["DIARIA", "SEMANAL", "MENSUAL"],"rol_usuario": ["ADMINISTRADOR", "TRABAJADOR"],"tipo_alerta": ["STOCK_MINIMO", "RENOVACION_DISENO"],"tipo_cliente": ["MAYORISTA", "MINORISTA"],"tipo_entrega": ["INMEDIATA", "PROGRAMADA"],"tipo_item": ["MATERIAL", "PRODUCTO"],"tipo_movimiento": ["ENTRADA", "SALIDA", "AJUSTE"]
           }
         }
 } as const

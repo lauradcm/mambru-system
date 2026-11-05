@@ -280,3 +280,100 @@ from public.materiales m
 where m.stock_actual < m.stock_minimo
   and not exists (select 1 from public.alertas a where a.tipo = 'STOCK_MINIMO' and a.ref_id = m.id)
 on conflict (tipo, ref_id) where not leida do nothing;
+
+-- ── Fase 5 · Pedidos, comandas y ventas ──────────────────────────────────────────────────────
+insert into public.clientes (id, nombre, telefono, tipo, direccion) values
+  ('20000000-0000-4000-8000-000000000001', 'Bodega Don Lucho', '+51987111222', 'MINORISTA', 'Av. Perú 1234, SMP'),
+  ('20000000-0000-4000-8000-000000000002', 'Librería El Estudiante', '+51955333444', 'MAYORISTA', 'Jr. Ucayali 455, Cercado'),
+  ('20000000-0000-4000-8000-000000000003', 'Florería Las Rosas', '+51912555666', 'MINORISTA', 'Calle Los Pinos 210, Miraflores'),
+  ('20000000-0000-4000-8000-000000000004', 'Comercial Andina S.A.C.', '+51944777888', 'MAYORISTA', 'Av. Argentina 3050, Callao'),
+  ('20000000-0000-4000-8000-000000000005', 'Panadería San José', '+51966999000', 'MINORISTA', 'Av. Brasil 789, Breña'),
+  ('20000000-0000-4000-8000-000000000006', 'Distribuidora Norte E.I.R.L.', '+51933121314', 'MAYORISTA', 'Av. Túpac Amaru 4500, Comas'),
+  ('20000000-0000-4000-8000-000000000007', 'Regalos Mónica', '+51977151617', 'MINORISTA', null),
+  ('20000000-0000-4000-8000-000000000008', 'Boutique Valeria', '+51988181920', 'MINORISTA', 'Av. Larco 120, Miraflores')
+on conflict (id) do nothing;
+
+-- Cuatro pedidos en distintos estados, como los dejaría la API (reservas, movimientos, venta y
+-- pago coherentes con el stock). Solo se crean si no existen.
+do $$
+declare
+  admin constant uuid := 'a0000000-0000-4000-8000-000000000001';
+  trabajador constant uuid := 'a0000000-0000-4000-8000-000000000002';
+  bolsa constant uuid := 'c0000000-0000-4000-8000-000000000001';
+  caja constant uuid := 'c0000000-0000-4000-8000-000000000003';
+  sobre constant uuid := 'c0000000-0000-4000-8000-000000000004';
+  p_borrador constant uuid := '30000000-0000-4000-8000-000000000001';
+  p_pendiente constant uuid := '30000000-0000-4000-8000-000000000002';
+  p_produccion constant uuid := '30000000-0000-4000-8000-000000000003';
+  p_entregado constant uuid := '30000000-0000-4000-8000-000000000004';
+  comanda uuid;
+  disponible numeric;
+  stock numeric;
+  venta uuid;
+begin
+  -- 1) Borrador: aún sin reservar.
+  if not exists (select 1 from public.pedidos where id = p_borrador) then
+    insert into public.pedidos (id, cliente_id, origen, tipo_entrega, fecha_entrega, total, saldo, creado_por)
+    values (p_borrador, '20000000-0000-4000-8000-000000000001', 'MANUAL', 'PROGRAMADA',
+      current_date + 5, 60.00, 60.00, trabajador);
+    insert into public.pedido_items (pedido_id, producto_id, cantidad, precio_unitario)
+    values (p_borrador, bolsa, 50, 1.20);
+  end if;
+
+  -- 2) Confirmado, entrega inmediata y todo reservado: comanda PENDIENTE (prioridad 0).
+  if not exists (select 1 from public.pedidos where id = p_pendiente) then
+    insert into public.pedidos (id, cliente_id, origen, estado, tipo_entrega, total, saldo, creado_por)
+    values (p_pendiente, '20000000-0000-4000-8000-000000000002', 'MANUAL', 'CONFIRMADO',
+      'INMEDIATA', 60.00, 60.00, admin);
+    update public.productos set stock_reservado = stock_reservado + 100 where id = sobre;
+    insert into public.pedido_items (pedido_id, producto_id, cantidad, precio_unitario, cantidad_reservada)
+    values (p_pendiente, sobre, 100, 0.60, 100);
+    insert into public.comandas (pedido_id, prioridad, estado)
+    values (p_pendiente, 0, 'PENDIENTE') returning id into comanda;
+    insert into public.comanda_historial (comanda_id, estado, creado_por) values (comanda, 'PENDIENTE', admin);
+  end if;
+
+  -- 3) Confirmado y programado, sin stock suficiente: reserva lo disponible y REQUIERE_PRODUCCION.
+  if not exists (select 1 from public.pedidos where id = p_produccion) then
+    insert into public.pedidos (id, cliente_id, origen, estado, tipo_entrega, fecha_entrega, total, saldo, creado_por)
+    values (p_produccion, '20000000-0000-4000-8000-000000000003', 'MANUAL', 'CONFIRMADO',
+      'PROGRAMADA', current_date + 3, 210.00, 210.00, admin);
+    select least(60, stock_actual - stock_reservado) into disponible from public.productos where id = caja;
+    update public.productos set stock_reservado = stock_reservado + disponible where id = caja;
+    insert into public.pedido_items (pedido_id, producto_id, cantidad, precio_unitario, cantidad_reservada)
+    values (p_produccion, caja, 60, 3.50, disponible);
+    insert into public.comandas (pedido_id, prioridad, estado)
+    values (p_produccion, to_char(current_date + 3, 'YYYYMMDD')::int, 'REQUIERE_PRODUCCION')
+    returning id into comanda;
+    insert into public.comanda_historial (comanda_id, estado, creado_por)
+    values (comanda, 'REQUIERE_PRODUCCION', admin);
+  end if;
+
+  -- 4) Entregado con venta y un pago parcial (saldo 16.00).
+  if not exists (select 1 from public.pedidos where id = p_entregado) then
+    insert into public.pedidos (id, cliente_id, origen, estado, tipo_entrega, fecha_entrega, total, saldo, creado_por, creado_en)
+    values (p_entregado, '20000000-0000-4000-8000-000000000004', 'MANUAL', 'ENTREGADO',
+      'PROGRAMADA', current_date - 1, 36.00, 16.00, admin, now() - interval '2 days');
+    insert into public.pedido_items (pedido_id, producto_id, cantidad, precio_unitario, cantidad_reservada, cantidad_entregada)
+    values (p_entregado, bolsa, 30, 1.20, 30, 30);
+    update public.productos set stock_actual = stock_actual - 30 where id = bolsa
+      returning stock_actual into stock;
+    insert into public.movimientos_inventario (tipo_item, producto_id, tipo, cantidad, stock_resultante,
+      origen, origen_id, creado_por, creado_en)
+    values ('PRODUCTO', bolsa, 'SALIDA', 30, stock, 'ENTREGA', p_entregado, trabajador, now() - interval '1 day');
+    insert into public.comandas (pedido_id, prioridad, estado)
+    values (p_entregado, to_char(current_date - 1, 'YYYYMMDD')::int, 'ENTREGADA') returning id into comanda;
+    insert into public.comanda_historial (comanda_id, estado, creado_por, creado_en) values
+      (comanda, 'PENDIENTE', admin, now() - interval '2 days'),
+      (comanda, 'EN_ALISTAMIENTO', trabajador, now() - interval '1 day 3 hours'),
+      (comanda, 'LISTA', trabajador, now() - interval '1 day 2 hours'),
+      (comanda, 'ENTREGADA', trabajador, now() - interval '1 day');
+    insert into public.ventas (pedido_id, cliente_id, fecha, total)
+    values (p_entregado, '20000000-0000-4000-8000-000000000004', current_date - 1, 36.00)
+    returning id into venta;
+    insert into public.venta_items (venta_id, producto_id, cantidad, precio_unitario)
+    values (venta, bolsa, 30, 1.20);
+    insert into public.pagos (pedido_id, monto, medio, creado_por, creado_en)
+    values (p_entregado, 20.00, 'YAPE', trabajador, now() - interval '1 day');
+  end if;
+end $$;

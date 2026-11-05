@@ -10,7 +10,7 @@
 `supabase/migrations/0006_pedidos.sql`, `backend/app/features/pedidos/`, `frontend/src/features/pedidos/`.
 
 ## Tareas
-- [ ] **5.1 Migración (2 h).** `clientes` (trigger BR-020), `pedidos`, `pedido_items`, `comandas`, `comanda_historial`, `pagos`, `ventas`, `venta_items`, `devoluciones`, `devolucion_items`, FK `lotes.pedido_id`, RLS y publicación Realtime de `comandas` y `pedidos`.
+- [x] **5.1 Migración (2 h).** `clientes` (trigger BR-020), `pedidos`, `pedido_items`, `comandas`, `comanda_historial`, `pagos`, `ventas`, `venta_items`, `devoluciones`, `devolucion_items`, FK `lotes.pedido_id`, RLS y publicación Realtime de `comandas` y `pedidos`.
 - [ ] **5.2 Clientes (2 h).** CRUD con Supabase, clasificación solo para Administrador, historial de compras del cliente (CUS-21).
 - [ ] **5.3 Crear y editar pedido en API (2 h).** `POST /pedidos` y `PUT /pedidos/{id}` (solo `BORRADOR`), precios tomados del producto, total calculado.
 - [ ] **5.4 Confirmar pedido (2–3 h).** `POST /pedidos/{id}/confirmar` en una transacción: reserva por ítem con `inventario.service.reservar`, crea la comanda con prioridad (BR-023) y estado según faltantes (BR-022). Validador de transiciones único en `pedidos/service.py` (BR-024).
