@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from '@/app/AppLayout'
 import { authRoutes, authRutasProtegidas, ProtectedRoute } from '@/features/auth'
+import { comprasRoutes } from '@/features/compras'
 import { dashboardRoutes } from '@/features/dashboard'
 import { inventarioRoutes } from '@/features/inventario'
 import { usuariosRoutes } from '@/features/usuarios'
@@ -21,6 +22,7 @@ const privadas: RutaProtegida[] = [
   ...dashboardRoutes,
   ...usuariosRoutes,
   ...inventarioRoutes,
+  ...comprasRoutes,
   ...authRutasProtegidas,
   ...proximamente,
 ]

@@ -1,0 +1,1 @@
+export { comprasRoutes } from './routes'

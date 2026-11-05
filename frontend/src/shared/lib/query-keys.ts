@@ -1,5 +1,17 @@
 // Factoría única de claves de TanStack Query: cada feature agrega su rama aquí.
 export const qk = {
+  compras: {
+    all: ['compras'] as const,
+    proveedores: () => [...qk.compras.all, 'proveedores'] as const,
+    cotizaciones: () => [...qk.compras.all, 'cotizaciones'] as const,
+    lista: (filtros?: object) =>
+      filtros
+        ? ([...qk.compras.all, 'lista', filtros] as const)
+        : ([...qk.compras.all, 'lista'] as const),
+    detalle: (id: string) => [...qk.compras.all, 'detalle', id] as const,
+    evidencia: (path: string) => [...qk.compras.all, 'evidencia', path] as const,
+    pendientes: () => [...qk.compras.all, 'pendientes'] as const,
+  },
   dashboard: {
     all: ['dashboard'] as const,
     indicadores: () => [...qk.dashboard.all, 'indicadores'] as const,
