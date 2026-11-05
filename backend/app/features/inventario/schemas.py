@@ -1,0 +1,56 @@
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class TipoItem(StrEnum):
+    MATERIAL = "MATERIAL"
+    PRODUCTO = "PRODUCTO"
+
+
+class TipoMovimiento(StrEnum):
+    ENTRADA = "ENTRADA"
+    SALIDA = "SALIDA"
+    AJUSTE = "AJUSTE"
+
+
+class OrigenMovimiento(StrEnum):
+    COMPRA = "COMPRA"
+    CONSUMO = "CONSUMO"
+    PRODUCCION = "PRODUCCION"
+    MERMA = "MERMA"
+    ENTREGA = "ENTREGA"
+    DEVOLUCION = "DEVOLUCION"
+    AJUSTE = "AJUSTE"
+
+
+# numeric(12,3) en la base.
+Cantidad = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=3)]
+
+
+class MovimientoIn(BaseModel):
+    """Movimiento manual. En un AJUSTE, `cantidad` es el conteo físico (el stock nuevo)."""
+
+    tipo_item: TipoItem
+    item_id: UUID
+    tipo: TipoMovimiento
+    cantidad: Cantidad
+    motivo: Annotated[str, Field(max_length=500)] | None = None
+
+
+class MovimientoOut(BaseModel):
+    id: UUID
+    tipo_item: TipoItem
+    item_id: UUID
+    tipo: TipoMovimiento
+    cantidad: Decimal
+    stock_resultante: Decimal
+    motivo: str | None
+    origen: OrigenMovimiento
+    origen_id: UUID | None
+    creado_por: UUID
+    creado_en: datetime
