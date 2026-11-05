@@ -35,6 +35,7 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
 | `POST /inventario/movimientos` | T (también AJUSTE, Q-05) | `{ tipo_item: MATERIAL\|PRODUCTO, item_id, tipo: ENTRADA\|SALIDA\|AJUSTE, cantidad ≥ 0 (3 decimales), motivo? }` → `201` `{ id, tipo_item, item_id, tipo, cantidad, stock_resultante, motivo, origen, origen_id, creado_por, creado_en }`. En AJUSTE, `cantidad` es el conteo físico y el movimiento guarda la diferencia (Q-32). 409 `STOCK_INSUFICIENTE` (`detalle.disponible`) si la salida supera el disponible (en productos, físico − reservado); 400 `REGLA_NEGOCIO` si la cantidad es 0, si el ajuste no tiene motivo, no cambia el stock o deja el stock bajo lo reservado; 404 si el ítem no existe | BR-009, 010, 012 | 2 |
+| `POST /productos/{id}/diseno-renovado` | A | — → `{ id, nombre, es_impreso, lotes_desde_cambio_diseno: 0 }`. El diseño impreso cambió: reinicia `lotes_desde_cambio_diseno` a 0 y marca como leída la alerta `RENOVACION_DISENO` pendiente del producto. 400 si el producto no es impreso; 404 si no existe; 403 al Trabajador | BR-018 | 4 |
 
 ### Compras
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |

@@ -1,6 +1,7 @@
 import { useGuardarProducto } from '@/features/inventario/hooks/useGuardarCatalogo'
+import { useRenovarDiseno } from '@/features/inventario/hooks/useRenovarDiseno'
 import type { Producto } from '@/features/inventario/types/inventario.types'
-import { Badge, Card, Switch } from '@/shared/ui'
+import { Badge, Button, Card, Switch } from '@/shared/ui'
 
 /** RN-05: el diseño impreso se renueva cada 2 lotes (la alerta la crea producción, BR-018). */
 export const LOTES_PARA_RENOVAR = 2
@@ -12,6 +13,7 @@ interface DisenoImpresoProps {
 
 export function DisenoImpreso({ producto, editable }: DisenoImpresoProps) {
   const guardar = useGuardarProducto()
+  const renovar = useRenovarDiseno()
   const lotes = producto.lotes_desde_cambio_diseno
   const cambiar = (es_impreso: boolean) => {
     const { codigo, nombre, categoria, precio_venta, activo } = producto
@@ -40,6 +42,17 @@ export function DisenoImpreso({ producto, editable }: DisenoImpresoProps) {
           </p>
           {lotes >= LOTES_PARA_RENOVAR && <Badge tone="warning">Renovar diseño</Badge>}
         </div>
+      )}
+      {producto.es_impreso && editable && lotes > 0 && (
+        <Button
+          variant="secondary"
+          size="lg"
+          className="mt-4"
+          loading={renovar.isPending}
+          onClick={() => renovar.mutate(producto.id)}
+        >
+          Diseño renovado
+        </Button>
       )}
     </Card>
   )
