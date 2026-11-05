@@ -1,0 +1,4 @@
+-- Datos de prueba (idempotentes y en español). Vacío en la fase 0.
+-- La fase 1 agrega el Administrador y el Trabajador de prueba (docs/phases/phase-1-auth.md).
+-- Contra el proyecto en la nube se aplica a mano desde el SQL Editor o con
+-- `npx supabase db push --include-seed` (nunca en producción).

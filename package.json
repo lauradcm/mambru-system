@@ -1,0 +1,15 @@
+{
+  "name": "mambru-erp",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n web,api -c yellow,blue \"npm --prefix frontend run dev\" \"cd backend && uv run fastapi dev app/main.py --host 0.0.0.0\"",
+    "check": "npm --prefix frontend run check && cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest -q",
+    "db:push": "bash scripts/db.sh push",
+    "db:types": "bash scripts/db.sh types",
+    "db:new": "supabase migration new"
+  },
+  "devDependencies": {
+    "concurrently": "^9",
+    "supabase": "^2"
+  }
+}
