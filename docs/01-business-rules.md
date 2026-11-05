@@ -50,10 +50,10 @@ Cada regla tiene un único lugar de implementación (columna **Dónde**). Si una
 | BR-022 | Confirmar un pedido reserva el stock de forma atómica. Si falta stock, reserva lo disponible y la comanda queda en `REQUIERE_PRODUCCION`. | RF-24, RNF-07 | API |
 | BR-023 | La prioridad de una comanda la da su fecha de entrega; las entregas inmediatas van primero. | RN-04 | API |
 | BR-024 | Solo se permiten las transiciones de estado de la tabla de abajo. | Tabla 25 de la tesis | API |
-| BR-025 | Una entrega convierte la reserva en salida de terminados, crea la venta y marca el pedido como entregado, todo en una transacción. | RF-26 | API |
+| BR-025 | Una entrega convierte la reserva en salida de terminados, crea la venta y marca el pedido como entregado, todo en una transacción. Una entrega parcial deja el pedido `CONFIRMADO` y la comanda `LISTA`; la venta (una por pedido) se crea en la primera entrega y se amplía en las siguientes. | RF-26 | API |
 | BR-026 | Saldo = total − pagos y nunca es negativo. Cada pago emite un comprobante interno correlativo que indica que no reemplaza la boleta o factura SUNAT. | RF-27, RN-07 | API |
 | BR-027 | Cancelar exige motivo y libera lo reservado. Un pedido entregado no se cancela; solo admite devolución. | RF-28, RN-08 | API |
-| BR-028 | Una devolución reingresa el producto al stock o lo registra como merma. | RF-29 | API |
+| BR-028 | Una devolución reingresa el producto al stock o lo registra como merma. Con destino merma no hay otra salida (el producto ya salió en la entrega); la venta no se modifica. | RF-29 | API |
 
 ### Transiciones permitidas (BR-024)
 | Entidad | De | A | Caso de uso |
@@ -67,6 +67,7 @@ Cada regla tiene un único lugar de implementación (columna **Dónde**). Si una
 | Comanda | PENDIENTE | EN_ALISTAMIENTO | CUS-25 |
 | Comanda | EN_ALISTAMIENTO | LISTA | CUS-25 |
 | Comanda | LISTA | ENTREGADA | CUS-26 |
+| Comanda | PENDIENTE, REQUIERE_PRODUCCION, EN_ALISTAMIENTO, LISTA | CANCELADA (solo al cancelar el pedido; no aparece en el tablero) | CUS-28 |
 
 ## Reportes y planificación
 | ID | Regla | Origen | Dónde |

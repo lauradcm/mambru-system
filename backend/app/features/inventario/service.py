@@ -13,6 +13,14 @@ from app.core.errors import ReglaNegocio
 from app.features.inventario import _soporte as s
 from app.features.inventario import repository
 from app.features.inventario.repository import Conn
+
+# Reservas: viven en reservas.py; esta es su puerta pública.
+from app.features.inventario.reservas import (  # noqa: F401
+    despachar_reservado,
+    liberar,
+    reservar,
+    reservar_disponible,
+)
 from app.features.inventario.schemas import (
     MovimientoIn,
     MovimientoOut,
@@ -123,26 +131,6 @@ async def ajuste(
     )
     await s.alertar_si_bajo_minimo(conn, item)
     return movimiento
-
-
-async def reservar(conn: Conn, producto_id: UUID, cantidad: Decimal) -> Decimal:
-    """BR-009/BR-011: reserva todo o nada del disponible y devuelve lo reservado. Sin movimiento."""
-    s.validar_cantidad(cantidad)
-    if await repository.sumar_reserva(conn, producto_id, cantidad) is None:
-        actual = await s.item_existente(conn, TipoItem.PRODUCTO, producto_id)
-        raise s.stock_insuficiente(actual, {"producto_id": producto_id})
-    return cantidad
-
-
-async def liberar(conn: Conn, producto_id: UUID, cantidad: Decimal) -> None:
-    """BR-009: devuelve al disponible lo reservado, nunca más de lo reservado. Sin movimiento."""
-    s.validar_cantidad(cantidad)
-    if await repository.restar_reserva(conn, producto_id, cantidad) is None:
-        actual = await s.item_existente(conn, TipoItem.PRODUCTO, producto_id)
-        raise ReglaNegocio(
-            f"{actual['nombre']} solo tiene {s.num(actual['stock_reservado'])} reservado.",
-            {"producto_id": producto_id, "reservado": actual["stock_reservado"]},
-        )
 
 
 async def registrar_movimiento(usuario: PerfilOut, datos: MovimientoIn) -> MovimientoOut:

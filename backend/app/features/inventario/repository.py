@@ -87,26 +87,6 @@ async def obtener_item(conn: Conn, tipo_item: TipoItem, item_id: UUID) -> DictRo
     return await cur.fetchone()
 
 
-async def sumar_reserva(conn: Conn, producto_id: UUID, cantidad: Decimal) -> DictRow | None:
-    cur = await conn.execute(
-        "update public.productos as t set stock_reservado = t.stock_reservado + %(n)s "
-        "where t.id = %(id)s and t.stock_actual - t.stock_reservado >= %(n)s "
-        "returning t.id, t.stock_actual, t.stock_reservado",
-        {"id": producto_id, "n": cantidad},
-    )
-    return await cur.fetchone()
-
-
-async def restar_reserva(conn: Conn, producto_id: UUID, cantidad: Decimal) -> DictRow | None:
-    cur = await conn.execute(
-        "update public.productos as t set stock_reservado = t.stock_reservado - %(n)s "
-        "where t.id = %(id)s and t.stock_reservado >= %(n)s "
-        "returning t.id, t.stock_actual, t.stock_reservado",
-        {"id": producto_id, "n": cantidad},
-    )
-    return await cur.fetchone()
-
-
 async def insertar_movimiento(
     conn: Conn,
     *,

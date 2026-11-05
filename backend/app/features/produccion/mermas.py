@@ -1,12 +1,14 @@
 """Service de mermas (BR-017). El descuento pasa por `inventario.service.salida`."""
 
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from app.core import db
 from app.core.errors import NoEncontrado
 from app.features.inventario import service as inventario
-from app.features.inventario.schemas import OrigenMovimiento
+from app.features.inventario.schemas import OrigenMovimiento, TipoItem
 from app.features.produccion import repository
+from app.features.produccion.repository import Conn
 from app.features.produccion.schemas import MermaIn, MermaOut
 from app.features.usuarios.schemas import PerfilOut
 
@@ -39,3 +41,28 @@ async def registrar_merma(usuario: PerfilOut, datos: MermaIn) -> MermaOut:
             creado_por=usuario.id,
         )
     return MermaOut.model_validate({**merma, "stock_resultante": movimiento.stock_resultante})
+
+
+async def registrar_sin_salida(
+    conn: Conn,
+    *,
+    tipo_item: TipoItem,
+    item_id: UUID,
+    cantidad: Decimal,
+    causa: str,
+    usuario_id: UUID,
+) -> UUID:
+    """BR-028: merma de algo que ya salió del stock (una devolución con destino MERMA). Solo
+    queda el registro, sin otra salida. Público para pedidos."""
+    merma_id = uuid4()
+    await repository.insertar_merma(
+        conn,
+        merma_id=merma_id,
+        lote_id=None,
+        tipo_item=tipo_item,
+        item_id=item_id,
+        cantidad=cantidad,
+        causa=causa,
+        creado_por=usuario_id,
+    )
+    return merma_id

@@ -4,6 +4,7 @@
 Estados: EN_PROCESO sin consumo → EN_PROCESO con consumo registrado → TERMINADO.
 """
 
+from decimal import Decimal
 from uuid import UUID
 
 from psycopg.rows import DictRow
@@ -13,6 +14,7 @@ from app.core.errors import NoEncontrado, ReglaNegocio
 from app.features.inventario import catalogo
 from app.features.inventario import service as inventario
 from app.features.inventario.schemas import OrigenMovimiento, TipoItem
+from app.features.pedidos import reservas as reservas_pedido
 from app.features.produccion import repository
 from app.features.produccion.repository import Conn
 from app.features.produccion.schemas import (
@@ -22,6 +24,7 @@ from app.features.produccion.schemas import (
     LoteCreadoOut,
     LoteIn,
     LoteOut,
+    OrigenLote,
     ProduccionIn,
 )
 from app.features.usuarios.schemas import PerfilOut
@@ -49,6 +52,8 @@ async def crear_lote(usuario: PerfilOut, datos: LoteIn) -> LoteCreadoOut:
         producto = await catalogo.obtener_producto(conn, datos.producto_id)
         if not producto.activo:
             raise ReglaNegocio(f"{producto.nombre} está inactivo.")
+        if datos.pedido_id is not None:
+            await reservas_pedido.validar_pedido_para_lote(conn, datos.pedido_id, producto.id)
         requeridos = await catalogo.materiales_de_receta(
             conn, producto.id, datos.cantidad_planificada
         )
@@ -110,9 +115,14 @@ async def registrar_consumo(usuario: PerfilOut, lote_id: UUID, datos: ConsumoIn)
         return await _detalle(conn, lote_id)
 
 
-async def _reservar_para_pedido(conn: Conn, lote: DictRow) -> None:
-    """BR-016, fase 5: si el lote es de origen PEDIDO, reservar lo producido para su comanda
-    (`inventario.service.reservar`). Punto de extensión: hoy no hace nada."""
+async def _reservar_para_pedido(
+    conn: Conn, lote: DictRow, producido: Decimal, usuario_id: UUID
+) -> None:
+    """BR-016: lo producido por un lote de origen PEDIDO se reserva para ese pedido."""
+    if lote["origen"] == OrigenLote.PEDIDO and lote["pedido_id"] is not None:
+        await reservas_pedido.reservar_lote(
+            conn, lote["pedido_id"], lote["producto_id"], producido, usuario_id
+        )
 
 
 async def registrar_produccion(usuario: PerfilOut, lote_id: UUID, datos: ProduccionIn) -> LoteOut:
@@ -138,5 +148,5 @@ async def registrar_produccion(usuario: PerfilOut, lote_id: UUID, datos: Producc
                 usuario.id,
                 f"Producción del lote {lote['numero']}",
             )
-        await _reservar_para_pedido(conn, lote)
+        await _reservar_para_pedido(conn, lote, datos.cantidad_producida, usuario.id)
         return await _detalle(conn, lote_id)

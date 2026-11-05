@@ -10,6 +10,7 @@ from app.core.errors import register_error_handlers
 from app.features.compras.router import router as compras_router
 from app.features.inventario.router import productos_router
 from app.features.inventario.router import router as inventario_router
+from app.features.pedidos.router import router as pedidos_router
 from app.features.produccion.router import router as produccion_router
 from app.features.usuarios.router import router as usuarios_router
 
@@ -34,6 +35,7 @@ api.include_router(inventario_router)
 api.include_router(productos_router)
 api.include_router(compras_router)
 api.include_router(produccion_router)
+api.include_router(pedidos_router)
 
 
 def create_app() -> FastAPI:

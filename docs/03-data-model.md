@@ -52,7 +52,7 @@ create type tipo_cliente     as enum ('MAYORISTA', 'MINORISTA');
 create type origen_pedido    as enum ('WHATSAPP', 'MANUAL');
 create type estado_pedido    as enum ('BORRADOR', 'CONFIRMADO', 'ENTREGADO', 'CANCELADO');
 create type tipo_entrega     as enum ('INMEDIATA', 'PROGRAMADA');
-create type estado_comanda   as enum ('PENDIENTE', 'REQUIERE_PRODUCCION', 'EN_ALISTAMIENTO', 'LISTA', 'ENTREGADA');
+create type estado_comanda   as enum ('PENDIENTE', 'REQUIERE_PRODUCCION', 'EN_ALISTAMIENTO', 'LISTA', 'ENTREGADA', 'CANCELADA');
 create type medio_pago       as enum ('EFECTIVO', 'YAPE', 'PLIN', 'TRANSFERENCIA');
 create type destino_devolucion as enum ('REINGRESO', 'MERMA');
 create type fuente_venta     as enum ('SISTEMA', 'HISTORICO');
@@ -230,7 +230,7 @@ create table lotes (
   numero text not null unique default 'LOT-' || lpad(nextval('lotes_seq')::text, 6, '0'),
   producto_id uuid not null references productos,
   origen origen_lote not null,
-  pedido_id uuid,                             -- la FK a pedidos se agrega en la migración de la fase 5
+  pedido_id uuid references pedidos,          -- FK agregada en 0006_pedidos.sql
   cantidad_planificada numeric(12,3) not null check (cantidad_planificada > 0),
   cantidad_producida numeric(12,3) check (cantidad_producida >= 0),
   causa_diferencia text,
@@ -279,7 +279,7 @@ create table metas_produccion (
 create table clientes (
   id uuid primary key default gen_random_uuid(),
   nombre text not null,
-  telefono text unique,
+  telefono text unique check (telefono ~ '^\+51[0-9]{9}$'),  -- +51XXXXXXXXX
   tipo tipo_cliente not null default 'MINORISTA',
   direccion text,
   activo boolean not null default true,
@@ -311,12 +311,15 @@ create table pedido_items (
   precio_unitario numeric(12,2) not null check (precio_unitario >= 0),
   cantidad_reservada numeric(12,3) not null default 0,
   cantidad_entregada numeric(12,3) not null default 0,
-  check (cantidad_reservada <= cantidad and cantidad_entregada <= cantidad)
+  check (cantidad_reservada <= cantidad and cantidad_entregada <= cantidad),
+  -- cantidad_reservada es acumulada: lo retenido en stock es reservada − entregada.
+  check (cantidad_entregada <= cantidad_reservada),
+  unique (pedido_id, producto_id)
 );
 create table comandas (
   id uuid primary key default gen_random_uuid(),
   pedido_id uuid not null unique references pedidos,
-  prioridad int not null,
+  prioridad int not null,  -- BR-023: 0 = inmediata; si no, aaaammdd de la fecha de entrega
   estado estado_comanda not null,
   actualizado_en timestamptz not null default now()
 );
