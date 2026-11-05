@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PlainSerializer
 
 
 class TipoItem(StrEnum):
@@ -32,6 +32,10 @@ class OrigenMovimiento(StrEnum):
 Cantidad = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=3)]
 
 
+# En las respuestas, número JSON (como PostgREST y el detalle de los errores), no texto.
+CantidadOut = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
+
+
 class MovimientoIn(BaseModel):
     """Movimiento manual. En un AJUSTE, `cantidad` es el conteo físico (el stock nuevo)."""
 
@@ -47,8 +51,8 @@ class MovimientoOut(BaseModel):
     tipo_item: TipoItem
     item_id: UUID
     tipo: TipoMovimiento
-    cantidad: Decimal
-    stock_resultante: Decimal
+    cantidad: CantidadOut
+    stock_resultante: CantidadOut
     motivo: str | None
     origen: OrigenMovimiento
     origen_id: UUID | None

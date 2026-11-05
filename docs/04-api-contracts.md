@@ -34,7 +34,7 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### Inventario
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `POST /inventario/movimientos` | T (AJUSTE: ver open-questions) | `{ tipo_item, item_id, tipo, cantidad, motivo? }` → movimiento | BR-009, 010, 012 | 2 |
+| `POST /inventario/movimientos` | T (también AJUSTE, Q-05) | `{ tipo_item: MATERIAL\|PRODUCTO, item_id, tipo: ENTRADA\|SALIDA\|AJUSTE, cantidad ≥ 0 (3 decimales), motivo? }` → `201` `{ id, tipo_item, item_id, tipo, cantidad, stock_resultante, motivo, origen, origen_id, creado_por, creado_en }`. En AJUSTE, `cantidad` es el conteo físico y el movimiento guarda la diferencia (Q-32). 409 `STOCK_INSUFICIENTE` (`detalle.disponible`) si la salida supera el disponible (en productos, físico − reservado); 400 `REGLA_NEGOCIO` si la cantidad es 0, si el ajuste no tiene motivo, no cambia el stock o deja el stock bajo lo reservado; 404 si el ítem no existe | BR-009, 010, 012 | 2 |
 
 ### Compras
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
@@ -78,6 +78,18 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 | `GET /reportes/{tipo}/exportar?formato=pdf\|xlsx&…` | A | → archivo | — | 7 |
 | `GET /demanda/{producto_id}?meses=12` | A | → `{ historico: [{ mes, venta }], estimado: [{ mes, venta }], meta }` | BR-031 | 7 |
 | `GET /dashboard` | T | → indicadores según rol | — | 7 |
+
+Las cantidades de las respuestas son números JSON (como en PostgREST), no texto.
+
+### Service de inventario (uso interno de otras features)
+`app/features/inventario/service.py`; todas reciben la conexión de la transacción del llamador y nunca leen antes de escribir:
+| Función | Efecto | BR |
+| --- | --- | --- |
+| `entrada(conn, tipo_item, item_id, cantidad, origen, origen_id, usuario_id, motivo=None)` | suma stock + movimiento ENTRADA | 010 |
+| `salida(...)` (misma firma) | resta si `stock_actual − reservado ≥ n`, si no `StockInsuficiente`; movimiento SALIDA; alerta de mínimo | 009, 010, 012 |
+| `ajuste(conn, tipo_item, item_id, cantidad_nueva, motivo, usuario_id)` | fija el stock al conteo; motivo obligatorio; no baja de lo reservado | 009, 010, 012 |
+| `reservar(conn, producto_id, cantidad) -> Decimal` | todo o nada sobre el disponible, si no `StockInsuficiente`; sin movimiento | 009, 011 |
+| `liberar(conn, producto_id, cantidad)` | resta de lo reservado, nunca más de lo reservado; sin movimiento | 009 |
 
 ## Tiempo de respuesta
 Percentil 95 menor a 3 s con 10 usuarios concurrentes en confirmar pedido, consultar stock y registrar entrega (RNF-05). El webhook responde en menos de 1 s (RNF-06).
