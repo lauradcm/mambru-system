@@ -1,10 +1,12 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import {
   cancelarPedido,
   confirmarPedido,
   guardarBorrador,
   listarPedidos,
   obtenerPedido,
+  suscribirPedidos,
 } from '@/features/pedidos/services/pedidos.service'
 import type { PedidoForm } from '@/features/pedidos/types/pedidos.schemas'
 import { toast } from '@/shared/hooks/useToast'
@@ -12,6 +14,15 @@ import { qk } from '@/shared/lib/query-keys'
 
 export function usePedidos() {
   return useQuery({ queryKey: qk.pedidos.lista(), queryFn: listarPedidos })
+}
+
+/** CUS-22: un borrador que llega por WhatsApp aparece sin recargar. */
+export function usePedidosRealtime() {
+  const queryClient = useQueryClient()
+  useEffect(
+    () => suscribirPedidos(() => void queryClient.invalidateQueries({ queryKey: qk.pedidos.all })),
+    [queryClient],
+  )
 }
 
 export function usePedido(id: string) {

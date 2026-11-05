@@ -16,6 +16,7 @@ interface ClienteFormProps {
   guardando: boolean
   onGuardar: (datos: Datos) => void
   onCancelar: () => void
+  telefonoInicial?: string
 }
 
 export function ClienteForm({
@@ -24,12 +25,14 @@ export function ClienteForm({
   guardando,
   onGuardar,
   onCancelar,
+  telefonoInicial,
 }: ClienteFormProps) {
+  const telefono = cliente?.telefono ?? telefonoInicial
   const { register, handleSubmit, formState } = useForm<ClienteFormInput, unknown, Datos>({
     resolver: zodResolver(clienteFormSchema),
     values: {
       nombre: cliente?.nombre ?? '',
-      telefono: cliente?.telefono ? formatTelefono(cliente.telefono) : '',
+      telefono: telefono ? formatTelefono(telefono) : '',
       direccion: cliente?.direccion ?? '',
       tipo: cliente?.tipo ?? 'MINORISTA',
       activo: cliente?.activo ?? true,

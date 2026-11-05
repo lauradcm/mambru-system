@@ -1,8 +1,9 @@
 import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { AccionesPedido } from '@/features/pedidos/components/AccionesPedido'
 import { EstadoPedidoBadge, OrigenBadge } from '@/features/pedidos/components/EstadoPedidoBadge'
 import { HistorialComanda } from '@/features/pedidos/components/HistorialComanda'
+import { MensajeWhatsapp } from '@/features/pedidos/components/MensajeWhatsapp'
 import { PagosLista } from '@/features/pedidos/components/PagosLista'
 import { PedidoItemsTabla } from '@/features/pedidos/components/PedidoItemsTabla'
 import { usePedido } from '@/features/pedidos/hooks/usePedidos'
@@ -15,6 +16,7 @@ import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/shared/ui'
 export function PedidoDetallePage() {
   const { id = '' } = useParams()
   const pedido = usePedido(id)
+  const navigate = useNavigate()
   const volver = (
     <Link
       to={SECCIONES.pedidos.path}
@@ -65,6 +67,14 @@ export function PedidoDetallePage() {
           <AccionesPedido pedido={p} />
         </Card>
         <div className="flex flex-col gap-4 lg:col-span-4">
+          {p.texto_original && (
+            <MensajeWhatsapp
+              texto={p.texto_original}
+              telefono={p.mensajes[0]?.telefono ?? null}
+              sinCliente={!p.cliente && p.estado === 'BORRADOR'}
+              onRegistrar={() => navigate(`${SECCIONES.pedidos.path}/${p.id}/editar`)}
+            />
+          )}
           <Card title="Comanda">
             <HistorialComanda comanda={p.comanda} />
           </Card>

@@ -47,6 +47,9 @@ export interface Comanda {
 
 export interface PedidoDetalle extends PedidoResumen {
   motivo_cancelacion: string | null
+  /** CUS-22: mensajes de WhatsApp acumulados, una línea `[HH:MM] texto` por mensaje. */
+  texto_original: string | null
+  mensajes: { telefono: string }[]
   items: PedidoItem[]
   pagos: Pago[]
   comanda: Comanda | null

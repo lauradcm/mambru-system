@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { useProductos } from '@/features/inventario'
+import { BorradorWhatsapp } from '@/features/pedidos/components/BorradorWhatsapp'
 import { ClienteBuscador } from '@/features/pedidos/components/ClienteBuscador'
 import { EntregaSelector } from '@/features/pedidos/components/EntregaSelector'
 import { FaltantesModal } from '@/features/pedidos/components/FaltantesModal'
@@ -14,6 +15,7 @@ import {
   usePedido,
 } from '@/features/pedidos/hooks/usePedidos'
 import { totalPedido } from '@/features/pedidos/lib/disponibilidad'
+import { FILA, valoresIniciales } from '@/features/pedidos/lib/formulario'
 import {
   type PedidoForm,
   type PedidoFormInput,
@@ -23,18 +25,6 @@ import type { Confirmacion, PedidoDetalle } from '@/features/pedidos/types/pedid
 import { SECCIONES } from '@/shared/config/navigation'
 import { formatSoles } from '@/shared/lib/format'
 import { Button, Card, PageHeader, Skeleton } from '@/shared/ui'
-
-const FILA = { producto_id: '', cantidad: '' }
-
-function inicial(p?: PedidoDetalle | null): PedidoFormInput {
-  if (!p) return { cliente_id: '', tipo_entrega: 'INMEDIATA', fecha_entrega: '', items: [FILA] }
-  return {
-    cliente_id: p.cliente?.id ?? '',
-    tipo_entrega: p.tipo_entrega,
-    fecha_entrega: p.fecha_entrega ?? '',
-    items: p.items.map((i) => ({ producto_id: i.producto_id, cantidad: String(i.cantidad) })),
-  }
-}
 
 /** CUS-23: nuevo pedido o edición de un borrador; "Confirmar pedido" guarda y confirma. */
 export function PedidoFormPage() {
@@ -64,11 +54,13 @@ function Formulario({ id, pedido }: { id?: string; pedido: PedidoDetalle | null 
     PedidoForm
   >({
     resolver: zodResolver(pedidoFormSchema),
-    defaultValues: inicial(pedido),
+    defaultValues: valoresIniciales(pedido),
   })
   const { fields, append, remove } = useFieldArray({ control, name: 'items' })
   const items = watch('items')
   const tipo = watch('tipo_entrega')
+  const clienteId = watch('cliente_id')
+  const elegirCliente = (v: string) => setValue('cliente_id', v)
   const activos = (productos.data ?? []).filter((p) => p.activo)
   const total = totalPedido(items, (pid) => activos.find((p) => p.id === pid)?.precio_venta)
   const detalle = (pid: string) => navigate(`${SECCIONES.pedidos.path}/${pid}`)
@@ -98,58 +90,67 @@ function Formulario({ id, pedido }: { id?: string; pedido: PedidoDetalle | null 
         title={pedido ? `Editar ${pedido.codigo}` : 'Nuevo pedido'}
         subtitle="Los precios y el total los confirma el servidor"
       />
-      <Card className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <ClienteBuscador
-          clienteId={watch('cliente_id')}
-          onCambiar={(v) => setValue('cliente_id', v)}
-        />
-        <ul aria-label="Productos del pedido" className="flex flex-col gap-3">
-          {fields.map((f, i) => (
-            <PedidoItemFila
-              key={f.id}
-              indice={i}
-              productos={activos}
-              valores={items[i] ?? FILA}
-              register={register}
-              errores={formState.errors.items}
-              onQuitar={fields.length > 1 ? () => remove(i) : undefined}
-            />
-          ))}
-        </ul>
-        <Button variant="secondary" onClick={() => append(FILA)}>
-          <Plus size={16} aria-hidden /> Agregar producto
-        </Button>
-        <EntregaSelector
-          tipo={tipo}
-          register={register}
-          errorFecha={errorConfirmar === 'Elige la fecha de entrega.' ? errorConfirmar : undefined}
-        />
-        <output
-          aria-live="polite"
-          className="flex items-baseline justify-between rounded-control bg-primary-soft px-4 py-3"
-        >
-          <span className="text-[13px]">Total</span>
-          <span className="text-lg font-semibold tabular-nums">{formatSoles(total)}</span>
-        </output>
-        {errorConfirmar && (
-          <p role="alert" className="text-danger-text">
-            {errorConfirmar}
-          </p>
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            size="lg"
-            variant="secondary"
-            loading={guardar.isPending && !confirmar.isPending}
-            onClick={handleSubmit(guardarBorrador)}
+      <BorradorWhatsapp pedido={pedido} clienteId={clienteId} onCliente={elegirCliente}>
+        <Card className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+          <ClienteBuscador
+            clienteId={clienteId}
+            onCambiar={elegirCliente}
+            telefonoSugerido={pedido?.mensajes[0]?.telefono}
+          />
+          <ul aria-label="Productos del pedido" className="flex flex-col gap-3">
+            {fields.map((f, i) => (
+              <PedidoItemFila
+                key={f.id}
+                indice={i}
+                productos={activos}
+                valores={items[i] ?? FILA}
+                register={register}
+                errores={formState.errors.items}
+                onQuitar={fields.length > 1 ? () => remove(i) : undefined}
+              />
+            ))}
+          </ul>
+          <Button variant="secondary" onClick={() => append(FILA)}>
+            <Plus size={16} aria-hidden /> Agregar producto
+          </Button>
+          <EntregaSelector
+            tipo={tipo}
+            register={register}
+            errorFecha={
+              errorConfirmar === 'Elige la fecha de entrega.' ? errorConfirmar : undefined
+            }
+          />
+          <output
+            aria-live="polite"
+            className="flex items-baseline justify-between rounded-control bg-primary-soft px-4 py-3"
           >
-            Guardar borrador
-          </Button>
-          <Button size="lg" loading={confirmar.isPending} onClick={handleSubmit(guardarYConfirmar)}>
-            Confirmar pedido
-          </Button>
-        </div>
-      </Card>
+            <span className="text-[13px]">Total</span>
+            <span className="text-lg font-semibold tabular-nums">{formatSoles(total)}</span>
+          </output>
+          {errorConfirmar && (
+            <p role="alert" className="text-danger-text">
+              {errorConfirmar}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              size="lg"
+              variant="secondary"
+              loading={guardar.isPending && !confirmar.isPending}
+              onClick={handleSubmit(guardarBorrador)}
+            >
+              Guardar borrador
+            </Button>
+            <Button
+              size="lg"
+              loading={confirmar.isPending}
+              onClick={handleSubmit(guardarYConfirmar)}
+            >
+              Confirmar pedido
+            </Button>
+          </div>
+        </Card>
+      </BorradorWhatsapp>
       <FaltantesModal
         confirmacion={confirmacion}
         onCerrar={() => confirmacion && detalle(confirmacion.pedido.id)}

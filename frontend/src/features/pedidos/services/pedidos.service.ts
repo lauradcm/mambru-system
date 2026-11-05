@@ -29,7 +29,7 @@ export async function obtenerPedido(id: string): Promise<PedidoDetalle | null> {
   const { data, error } = await requireSupabase()
     .from('pedidos')
     .select(
-      `${RESUMEN}, motivo_cancelacion, ` +
+      `${RESUMEN}, motivo_cancelacion, texto_original, mensajes:mensajes_whatsapp(telefono), ` +
         'items:pedido_items(id, producto_id, cantidad, precio_unitario, cantidad_reservada, ' +
         'cantidad_entregada, producto:productos(nombre)), ' +
         'pagos(id, comprobante_numero, monto, medio, creado_en), ' +
@@ -37,6 +37,7 @@ export async function obtenerPedido(id: string): Promise<PedidoDetalle | null> {
     )
     .eq('id', id)
     .order('creado_en', { referencedTable: 'pagos' })
+    .limit(1, { referencedTable: 'mensajes_whatsapp' })
     .maybeSingle()
     .overrideTypes<PedidoDetalle | null, { merge: false }>()
   if (error) throw errorSupabase(error, 'cargar el pedido')
@@ -67,4 +68,16 @@ export function confirmarPedido(id: string): Promise<Confirmacion> {
 
 export function cancelarPedido(id: string, motivo: string): Promise<{ codigo: string }> {
   return api.post(`/pedidos/${id}/cancelar`, { motivo })
+}
+
+/** Realtime de `pedidos` (publicado en 0006): la bandeja de WhatsApp se actualiza sola. */
+export function suscribirPedidos(alCambiar: () => void): () => void {
+  const sb = requireSupabase()
+  const canal = sb
+    .channel('lista-pedidos')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, alCambiar)
+    .subscribe()
+  return () => {
+    void sb.removeChannel(canal)
+  }
 }
