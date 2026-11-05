@@ -28,6 +28,14 @@ class Producto:
 
 
 @dataclass(frozen=True)
+class ProductoVenta:
+    id: UUID
+    nombre: str
+    precio_venta: Decimal
+    activo: bool
+
+
+@dataclass(frozen=True)
 class MaterialRequerido:
     material_id: UUID
     nombre: str
@@ -45,6 +53,12 @@ async def obtener_producto(conn: Conn, producto_id: UUID) -> Producto:
     if fila is None:
         raise NoEncontrado("El producto no existe.")
     return Producto(**fila)
+
+
+async def productos_para_venta(conn: Conn, producto_ids: list[UUID]) -> dict[UUID, ProductoVenta]:
+    """Precio de venta vigente de cada producto (pedidos: el precio lo pone el servidor)."""
+    filas = await repository.productos_para_venta(conn, producto_ids)
+    return {f["id"]: ProductoVenta(**f) for f in filas}
 
 
 async def materiales_de_receta(

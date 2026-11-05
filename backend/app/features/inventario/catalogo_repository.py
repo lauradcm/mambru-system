@@ -51,3 +51,11 @@ async def leer_alertas_de_diseno(conn: Conn, producto_id: UUID) -> None:
         "where tipo = 'RENOVACION_DISENO' and ref_id = %s and not leida",
         (producto_id,),
     )
+
+
+async def productos_para_venta(conn: Conn, producto_ids: list[UUID]) -> list[DictRow]:
+    cur = await conn.execute(
+        "select id, nombre, precio_venta, activo from public.productos where id = any(%s)",
+        (producto_ids,),
+    )
+    return await cur.fetchall()

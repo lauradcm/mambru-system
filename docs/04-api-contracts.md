@@ -56,8 +56,8 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### Pedidos
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `POST /pedidos` | T | `{ cliente_id?, tipo_entrega, fecha_entrega?, items: [{ producto_id, cantidad }] }` → pedido BORRADOR | — | 5 |
-| `PUT /pedidos/{id}` | T | igual que arriba (solo BORRADOR) → pedido | BR-024 | 5 |
+| `POST /pedidos` | T | `{ cliente_id?, tipo_entrega: INMEDIATA\|PROGRAMADA, fecha_entrega?, items: [{ producto_id, cantidad > 0 }] (1 a 50, sin repetir) }` → `201` pedido `{ id, codigo, cliente_id, cliente, origen: MANUAL, estado: BORRADOR, tipo_entrega, fecha_entrega, total, saldo, motivo_cancelacion, creado_por, creado_en, items: [{ id, producto_id, producto, cantidad, precio_unitario, cantidad_reservada, cantidad_entregada }] }`. **Precio desde `productos.precio_venta`; total y saldo los calcula el servidor** (lo que envíe el cliente se ignora). Una entrega INMEDIATA no guarda fecha. 404 si el cliente o un producto no existe; 400 si está inactivo | BR-024, 029 | 5 |
+| `PUT /pedidos/{id}` | T | igual que arriba → pedido. Reemplaza cliente, entrega e ítems y recalcula total y saldo. Solo `BORRADOR` (400 `TRANSICION_INVALIDA` si no) | BR-024 | 5 |
 | `POST /pedidos/{id}/confirmar` | T | — → `{ pedido, comanda, faltantes: [{ producto_id, cantidad }] }` | BR-022, 023 | 5 |
 | `POST /comandas/{id}/estado` | T | `{ estado }` → comanda | BR-024 | 5 |
 | `POST /pedidos/{id}/entrega` | T | `{ items?: [{ producto_id, cantidad }] }` (vacío = todo) → `{ pedido, venta }` | BR-025 | 5 |
