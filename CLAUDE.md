@@ -7,15 +7,15 @@ ERP web interno para MIKLAM Distribuciones, microempresa peruana que ensambla y 
 | --- | --- |
 | Frontend | React 19 + TypeScript 6 + Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5, Zustand 5, React Hook Form + Zod 4, Motion 12, Recharts 3, lucide-react |
 | Backend | Python 3.14 + FastAPI, Pydantic 2, psycopg 3 (async, pool), PyJWT (JWKS de Supabase), uv |
-| Plataforma | Supabase: Postgres, Auth (correo y contraseña), Storage, Realtime. Esquema con migraciones de Supabase CLI |
+| Plataforma | Supabase en la nube (también en desarrollo; sin Supabase local): Postgres, Auth (correo y contraseña), Storage, Realtime. Esquema con migraciones de Supabase CLI (`db push`) |
 | Calidad | Biome 2 (frontend), Ruff (backend), Vitest 4 + Testing Library, pytest, Playwright (fase 8) |
-| Entorno | GitHub Codespaces (Node 24 LTS, Python 3.14, Docker-in-Docker) |
+| Entorno | GitHub Codespaces (Node 24 LTS, Python 3.14) |
 
 ## Comandos
 ```bash
-npm run db:start        # Supabase local (Docker). Studio: http://localhost:54323
-npm run db:reset        # aplica migraciones + seed desde cero
-npm run db:types        # regenera frontend/src/shared/types/database.ts
+npm run db:link -- --project-ref <ref>   # enlaza el proyecto Supabase en la nube (una vez)
+npm run db:push         # aplica las migraciones pendientes al proyecto enlazado
+npm run db:types        # regenera frontend/src/shared/types/database.ts desde el proyecto enlazado
 npm run dev             # frontend (5173) + backend (8000) a la vez
 npm run check           # lint + typecheck + tests de front y back
 ```

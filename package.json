@@ -4,11 +4,11 @@
   "scripts": {
     "dev": "concurrently -n web,api -c yellow,blue \"npm --prefix frontend run dev\" \"cd backend && uv run fastapi dev app/main.py --host 0.0.0.0\"",
     "check": "npm --prefix frontend run check && cd backend && uv run ruff check . && uv run pytest -q",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
+    "db:login": "supabase login",
+    "db:link": "supabase link",
+    "db:push": "supabase db push",
     "db:new": "supabase migration new",
-    "db:types": "supabase gen types typescript --local > frontend/src/shared/types/database.ts"
+    "db:types": "supabase gen types typescript --linked --schema public > frontend/src/shared/types/database.ts"
   },
   "devDependencies": {
     "concurrently": "^9",

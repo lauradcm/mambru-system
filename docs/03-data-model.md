@@ -58,6 +58,12 @@ create type destino_devolucion as enum ('REINGRESO', 'MERMA');
 create type fuente_venta     as enum ('SISTEMA', 'HISTORICO');
 ```
 
+## Funciones base (fase 0, `0001_base.sql`)
+| Función | Uso |
+| --- | --- |
+| `public.set_actualizado_en()` | Trigger `before update` que fija `actualizado_en = now()`; reutilizable en cualquier tabla con esa columna. |
+| `public.version_db()` | Prueba de humo de la fase 0: devuelve `version()`. Ejecutable por `anon` y `authenticated` (Q-18). |
+
 ## Tablas
 ### Seguridad (fase 1)
 ```sql
