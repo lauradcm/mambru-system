@@ -1,4 +1,5 @@
 import { useSalir, useSesion } from '@/features/auth'
+import { CampanaAlertas } from '@/features/inventario'
 import { menuPara } from '@/shared/config/navigation'
 import { AppShell } from '@/shared/layout/AppShell'
 
@@ -13,6 +14,7 @@ export function AppLayout() {
       nombre={perfil.nombre}
       correo={perfil.correo}
       onSalir={() => salir.mutate()}
+      notificaciones={<CampanaAlertas />}
     />
   )
 }

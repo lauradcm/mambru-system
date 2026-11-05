@@ -1,10 +1,13 @@
-import { Bell, Menu, Search } from 'lucide-react'
+import { Menu, Search } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { saludoSegunHora } from '@/shared/lib/saludo'
 
 interface HeaderProps {
   nombre: string
   correo: string
   onAbrirMenu: () => void
+  /** Campana de alertas: la provee una feature (el shell no conoce el dominio). */
+  notificaciones?: ReactNode
 }
 
 function iniciales(nombre: string): string {
@@ -15,7 +18,7 @@ function iniciales(nombre: string): string {
     .join('')
 }
 
-export function Header({ nombre, correo, onAbrirMenu }: HeaderProps) {
+export function Header({ nombre, correo, onAbrirMenu, notificaciones }: HeaderProps) {
   const primerNombre = nombre.split(/\s+/)[0] ?? nombre
   return (
     <header className="flex flex-wrap items-center gap-4 pb-6">
@@ -43,14 +46,7 @@ export function Header({ nombre, correo, onAbrirMenu }: HeaderProps) {
           className="w-40 bg-transparent text-[15px] outline-none"
         />
       </label>
-      <button
-        type="button"
-        aria-label="Notificaciones"
-        className="relative grid size-11 place-items-center rounded-pill bg-surface"
-      >
-        <Bell size={18} aria-hidden />
-        <span aria-hidden className="absolute top-2.5 right-3 size-2 rounded-pill bg-primary" />
-      </button>
+      {notificaciones}
       <div className="flex items-center gap-3">
         <span
           aria-hidden

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Outlet } from 'react-router'
 import type { Seccion } from '@/shared/config/navigation'
 import { Header } from '@/shared/layout/Header'
@@ -11,10 +11,11 @@ interface AppShellProps {
   nombre: string
   correo: string
   onSalir: () => void
+  notificaciones?: ReactNode
 }
 
 /** Barra lateral fija en ≥ 1024 px y cajón en pantallas menores. */
-export function AppShell({ secciones, nombre, correo, onSalir }: AppShellProps) {
+export function AppShell({ secciones, nombre, correo, onSalir, notificaciones }: AppShellProps) {
   const [abierto, setAbierto] = useState(false)
   const reducir = useReducedMotion()
   const cerrar = () => setAbierto(false)
@@ -52,7 +53,12 @@ export function AppShell({ secciones, nombre, correo, onSalir }: AppShellProps) 
       </AnimatePresence>
 
       <div className="mx-auto max-w-360 px-4 py-6 md:px-8">
-        <Header nombre={nombre} correo={correo} onAbrirMenu={() => setAbierto(true)} />
+        <Header
+          nombre={nombre}
+          correo={correo}
+          onAbrirMenu={() => setAbierto(true)}
+          notificaciones={notificaciones}
+        />
         <main>
           <Outlet />
         </main>
