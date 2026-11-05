@@ -52,8 +52,11 @@ async def cambiar_estado_comanda(
 
 
 @router.post("/pedidos/{pedido_id}/entrega")
-async def registrar_entrega(pedido_id: UUID, datos: EntregaIn, usuario: Trabajador) -> EntregaOut:
-    return await entregas.registrar_entrega(usuario, pedido_id, datos)
+async def registrar_entrega(
+    pedido_id: UUID, usuario: Trabajador, datos: EntregaIn | None = None
+) -> EntregaOut:
+    # Sin cuerpo = entregar todo lo pendiente.
+    return await entregas.registrar_entrega(usuario, pedido_id, datos or EntregaIn())
 
 
 @router.post("/pedidos/{pedido_id}/pagos", status_code=status.HTTP_201_CREATED)

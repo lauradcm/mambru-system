@@ -162,3 +162,21 @@ async def test_br026_pago_mayor_al_saldo_responde_400(
     )
     fila = await cur.fetchone()
     assert fila is not None and fila["saldo"] == Decimal("3.00")
+
+
+async def test_br025_entrega_sin_cuerpo_entrega_todo(
+    client: AsyncClient,
+    crear_usuario: CrearUsuario,
+    crear_token: CrearToken,
+    crear_producto: CrearItem,
+    crear_cliente: CrearCliente,
+) -> None:
+    token = crear_token(await crear_usuario())
+    producto = await crear_producto(stock="5")
+    pedido = (await _lista(client, token, {producto: "2"}, await crear_cliente()))["pedido"]
+    res = await client.post(
+        f"/api/v1/pedidos/{pedido['id']}/entrega",  # type: ignore[index]
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["pedido"]["estado"] == "ENTREGADO"
