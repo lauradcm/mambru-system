@@ -170,7 +170,8 @@ from (values (1, 1), (1, 2), (1, 3),
              (4, 4), (4, 5), (4, 6), (4, 8)) as v (p, m)
 on conflict do nothing;
 
--- Dos cotizaciones por material (precio por millar; el unitario lo calcula la base, BR-006).
+-- Dos cotizaciones por material y proveedor (precio por millar; el unitario lo calcula la base,
+-- BR-006): la reciente y una de hace unos 2 meses, para el gráfico "Historial de precio".
 insert into public.cotizaciones (id, proveedor_id, material_id, fecha, precio_millar, creado_por)
 select ('e0000000-0000-4000-8000-0000000000' || lpad(v.n::text, 2, '0'))::uuid,
   ('d0000000-0000-4000-8000-00000000000' || v.p)::uuid,
@@ -184,7 +185,16 @@ from (values
   (9, 2, 5, 18, 4800.00),   (10, 4, 5, 5, 4500.00),    -- Cinta de embalaje
   (11, 2, 6, 22, 65.00),    (12, 4, 6, 9, 60.00),      -- Asa de papel
   (13, 2, 7, 26, 88000.00), (14, 3, 7, 7, 85000.00),   -- Tinta (por litro)
-  (15, 2, 8, 15, 1600.00),  (16, 4, 8, 4, 1500.00)     -- Caja de cartón
+  (15, 2, 8, 15, 1600.00),  (16, 4, 8, 4, 1500.00),    -- Caja de cartón
+  -- Cotizaciones anteriores de cada par
+  (17, 1, 1, 75, 43.00),    (18, 2, 1, 60, 49.00),
+  (19, 1, 2, 70, 780.00),   (20, 3, 2, 62, 805.00),
+  (21, 1, 3, 68, 340.00),   (22, 2, 3, 55, 360.00),
+  (23, 3, 4, 66, 12000.00), (24, 4, 4, 50, 12200.00),
+  (25, 2, 5, 64, 4600.00),  (26, 4, 5, 52, 4700.00),
+  (27, 2, 6, 72, 62.00),    (28, 4, 6, 58, 63.00),
+  (29, 2, 7, 74, 90000.00), (30, 3, 7, 57, 82000.00),
+  (31, 2, 8, 61, 1550.00),  (32, 4, 8, 49, 1580.00)
 ) as v (n, p, m, dias, millar)
 on conflict (id) do nothing;
 

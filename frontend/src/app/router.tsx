@@ -9,7 +9,7 @@ import { seccionesPendientes } from '@/shared/config/navigation'
 import { ProximamentePage } from '@/shared/layout/ProximamentePage'
 import type { RutaProtegida } from '@/shared/types/rutas'
 
-const FASE_ACTUAL = 2
+const FASE_ACTUAL = 3
 
 // Módulos de fases futuras: misma protección por rol y un marcador de posición.
 const proximamente: RutaProtegida[] = seccionesPendientes(FASE_ACTUAL).map((s) => ({
