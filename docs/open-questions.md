@@ -18,15 +18,19 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-11 | Medios de pago. | ASUNCIÓN: Efectivo, Yape, Plin, Transferencia. | MIKLAM | Bajo: un enum |
 | Q-12 | Método de estimación de demanda (RF-33). | ASUNCIÓN: promedio móvil de 3 meses. | Asesor | Bajo |
 | Q-13 | ¿El Trabajador puede crear clientes? | Sí (RF-20); solo no puede cambiar su clasificación. | — | — |
-| Q-14 | Región del proyecto Supabase. | ASUNCIÓN: São Paulo (`sa-east-1`), la más cercana a Lima. | — | Latencia |
+| Q-14 | Región del proyecto Supabase. | El proyecto de desarrollo está en us-west-2 (Oregón), no en sa-east-1. Para producción, crear el proyecto en São Paulo (`sa-east-1`), más cerca de Lima. | MIKLAM | Latencia (RNF-05) |
 | Q-15 | Carga de la fuente Outfit. | ASUNCIÓN: `<link>` de Google Fonts en `index.html` (sin `@fontsource`, para no sumar librerías). Requiere internet. | — | Bajo |
 | Q-16 | `cn.ts` sin `clsx` ni `tailwind-merge` (no están en el stack). | ASUNCIÓN: helper propio que une clases; las variantes no se pisan entre sí. | — | Bajo |
-| Q-17 | `providers.tsx` debe incluir `Toaster`, pero `Toast` no está en la tarea 0.4. | ASUNCIÓN: se agrega cuando exista `Toast` (fase 1). | — | Ninguno |
-| Q-18 | `rpc('version_db')` de la prueba de humo se llama sin login. | ASUNCIÓN: `grant execute` a `anon` y `authenticated` en fase 0; en fase 1 se limita a `authenticated` o se elimina. | — | Bajo |
 | Q-19 | En Codespaces desde el navegador, `localhost:8000` no es accesible. | ASUNCIÓN: `.env` con localhost (VS Code de escritorio o reenvío de puertos); en Codespaces web usar la URL `*.app.github.dev` en `VITE_API_URL` y `CORS_ORIGINS`. | — | Bajo |
 | Q-20 | `06-folder-structure.md` nombra la raíz `mambru-erp/`; el repositorio es `mambru-system`. | ASUNCIÓN: solo es el nombre; la estructura interna se respeta. | — | Ninguno |
-| Q-21 | La prueba de humo (0.8) necesita service y hook, y no hay feature para ella. | Aprobado: feature temporal `features/sistema/`; se elimina o reconvierte en fase 1. | — | Ninguno |
-| Q-22 | Tests de backend contra base de datos (testing.md dice "Supabase local"). | ASUNCIÓN: en fase 0 los tests no abren el pool; en fase 1 se define si se usa un proyecto o branch de Supabase de pruebas. | Asesor | Medio |
+| Q-23 | Criterio 4 de la fase 1 pide ver el correo en Mailpit, que no existe en la nube. El SMTP integrado de Supabase solo envía a miembros del equipo del proyecto (y pocos correos por hora). | ASUNCIÓN: en desarrollo se verifica con `auth/v1/admin/generate_link`; antes de producción, configurar un SMTP propio (Resend, SES…) en Authentication → SMTP. | MIKLAM | Medio: sin SMTP propio nadie fuera del equipo recibe el correo |
+| Q-24 | `supabase db push --include-seed` solo siembra un archivo una vez. | ASUNCIÓN: `npm run db:push` aplica migraciones y luego siempre `seed.sql` (idempotente) con `psql` en Docker; `npm run db:seed` lo repite solo. | — | Ninguno |
+| Q-25 | Datos de prueba de la fase 1. | ASUNCIÓN: además del Administrador y el Trabajador, el seed crea `pendiente@mambru.test` (inactivo) para la pestaña "Pendientes de aprobación". | — | Ninguno |
+| Q-26 | Clientes: el Trabajador puede crearlos (Q-13, RF-20), pero el menú del diseño solo lo muestra al Administrador. | ASUNCIÓN: la ruta `/clientes` admite a ambos roles; el ítem del menú solo aparece al Administrador. Revisar en la fase 5. | MIKLAM | Bajo: `shared/config/navigation.ts` |
+| Q-27 | Pie del login: "Términos y Servicios" y "Política de Privacidad" no tienen contenido, y el amarillo `mosaic-yellow` sobre blanco tiene contraste 1,4:1. | ASUNCIÓN: enlaces a `#terminos`/`#privacidad` hasta tener los textos; color fiel al Figma, como en Q-07. | Diseñadora / MIKLAM | Bajo |
+| Q-28 | La contraseña de la base y la clave secreta de Supabase se compartieron por chat durante el desarrollo. | ASUNCIÓN: se rotan (Database → Reset password; API Keys → nueva secret key) antes de producción o al cerrar el desarrollo. Nunca están en Git. | Laura | Alto si no se rotan |
+| Q-29 | Tamaños de texto del diseño (15, 13, 28, 40 px) no son tokens. | Propuesta: agregar `--text-body`, `--text-label`, `--text-page-title` y `--text-auth-title` a `tokens.css`; hoy se usan clases como `text-[15px]`. Pendiente de aprobación (no se tocó `tokens.css`). | Laura | Bajo |
+| Q-30 | Contraste de `primary` en gráficos (1,89:1 sobre blanco, validado con la skill dataviz). | ASUNCIÓN: la tendencia de `StatCard` se dibuja en `muted` y solo el punto actual en `primary`; el valor y la variación siempre van en texto. | Diseñadora | Bajo |
 
 ## Resueltas
 | # | Decisión | Fecha |
@@ -35,3 +39,7 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | R-02 | Frontend: React + Vite + TypeScript (no Next.js). | 2026-11-04 |
 | R-03 | Backend propio con FastAPI para la lógica de negocio, junto con Supabase. | 2026-11-04 |
 | R-04 | Desarrollo contra un proyecto Supabase en la nube, no Supabase local (Docker). Los scripts `db:push`/`db:types` usan `DATABASE_URL` de `backend/.env` (`--db-url`), sin `supabase link`. | 2026-11-05 |
+| R-05 | Q-17: `Toaster` en `providers.tsx` con `shared/ui/Toaster` y `shared/hooks/useToast`. | 2026-11-05 |
+| R-06 | Q-18: `0002_perfiles.sql` revoca `version_db()` a `anon`; la prueba de humo de la fase 0 se eliminó. | 2026-11-05 |
+| R-07 | Q-22: los tests de backend con base usan la de `DATABASE_URL` en una transacción revertida y se saltan sin ella (CI). Los de JWT usan una clave EC local. | 2026-11-05 |
+| R-08 | Q-21: la feature temporal `features/sistema/` de la prueba de humo se eliminó en la fase 1. | 2026-11-05 |

@@ -1,6 +1,6 @@
 # 04 · Contratos de la API (FastAPI)
 
-Base: `/api/v1`. JSON en ambos sentidos. Todas las rutas, salvo `/health` y el webhook, exigen `Authorization: Bearer <JWT de Supabase>` y un perfil activo. Columna **Rol**: A = Administrador, T = Trabajador (el Administrador hereda todo lo del Trabajador).
+Base: `/api/v1`. JSON en ambos sentidos. Todas las rutas, salvo `/health` y el webhook, exigen `Authorization: Bearer <JWT de Supabase>` y un perfil activo. El JWT se verifica con el JWKS del proyecto (`<SUPABASE_URL>/auth/v1/.well-known/jwks.json`, ES256/RS256, `aud = authenticated`, `iss = <SUPABASE_URL>/auth/v1`); el rol y el estado se leen de `perfiles` en cada petición. Columna **Rol**: A = Administrador, T = Trabajador (el Administrador hereda todo lo del Trabajador).
 
 Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabase directo (ver `02-architecture.md`).
 
@@ -24,12 +24,12 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 | Método y ruta | Rol | Cuerpo → Respuesta | Fase |
 | --- | --- | --- | --- |
 | `GET /health` | — | → `{ "ok": true }` | 0 |
-| `GET /me` | T | → `{ id, nombre, correo, rol, activo }` | 1 |
+| `GET /me` | T | → `{ id, nombre, correo, rol, activo }`. 401 si el token falta, está alterado, vencido o no es ES256/RS256 del JWKS; 403 si el perfil está inactivo ("Tu cuenta está pendiente de aprobación.") | 1 |
 
 ### Usuarios
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `PATCH /usuarios/{id}` | A | `{ rol?, activo? }` → perfil | BR-005 | 1 |
+| `PATCH /usuarios/{id}` | A | `{ rol?, activo? }` (al menos uno, si no 422) → perfil `{ id, nombre, correo, rol, activo }`. 400 `REGLA_NEGOCIO` si el Administrador se desactiva o se quita el rol; 404 si no existe | BR-005 | 1 |
 
 ### Inventario
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
