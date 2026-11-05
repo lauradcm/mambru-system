@@ -73,6 +73,7 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-73 | "Webhook apagado" (RNF-10). | ASUNCIÓN: sin `WHATSAPP_APP_SECRET` el POST responde 503 `NO_DISPONIBLE` sin guardar nada; sin `WHATSAPP_VERIFY_TOKEN` el GET responde 403. El resto de la API no depende de esas variables. | — | Bajo |
 | Q-74 | El prompt de la fase 6 pide `npm run db:reset`, que no existe y CLAUDE.md prohíbe contra la nube. | ASUNCIÓN: se usa `npm run db:push` (migración + seed) y `npm run db:types`. | — | Ninguno |
 | Q-75 | "Registrar cliente" desde un borrador de WhatsApp. | ASUNCIÓN: se crea con el CRUD de clientes (Supabase) con el teléfono precargado y queda seleccionado en el formulario; se guarda en el pedido al guardar el borrador (`PUT /pedidos/{id}` exige al menos un producto). | MIKLAM | Bajo |
+| Q-76 | El check de `pedidos` (0006) impedía cancelar un borrador sin cliente (500), algo frecuente con WhatsApp (spam, números desconocidos). | ASUNCIÓN: `0008` permite `CANCELADO` sin cliente; confirmar y entregar siguen exigiéndolo. | — | Bajo |
 
 ## Resueltas
 | # | Decisión | Fecha |

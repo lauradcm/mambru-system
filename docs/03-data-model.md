@@ -301,7 +301,7 @@ create table pedidos (
   creado_por uuid references perfiles,        -- nulo cuando lo crea el webhook
   creado_en timestamptz not null default now(),
   check (estado <> 'CANCELADO' or length(trim(motivo_cancelacion)) > 0),
-  check (estado = 'BORRADOR' or cliente_id is not null)
+  check (estado in ('BORRADOR', 'CANCELADO') or cliente_id is not null)  -- 0008, Q-76
 );
 create table pedido_items (
   id uuid primary key default gen_random_uuid(),
