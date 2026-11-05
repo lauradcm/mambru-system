@@ -54,3 +54,17 @@ async def crear_pedido(
     res = await post(client, token, "/pedidos", cuerpo_pedido(items, **kwargs))  # type: ignore[arg-type]
     assert res.status_code == 201, res.text
     return dict(res.json())
+
+
+async def pedido_confirmado(
+    client: AsyncClient, token: str, items: dict[UUID, str], cliente: UUID, **kwargs: object
+) -> dict[str, object]:
+    """Crea y confirma; devuelve la respuesta de la confirmación."""
+    pedido = await crear_pedido(client, token, items, cliente=cliente, **kwargs)
+    res = await post(client, token, f"/pedidos/{pedido['id']}/confirmar")
+    assert res.status_code == 200, res.text
+    return dict(res.json())
+
+
+async def mover_comanda(client: AsyncClient, token: str, comanda: object, estado: str) -> Response:
+    return await post(client, token, f"/comandas/{comanda}/estado", {"estado": estado})
