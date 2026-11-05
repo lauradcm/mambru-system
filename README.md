@@ -17,14 +17,15 @@ npm run dev                              # http://localhost:5173 (web) · http:/
 ```
 Sin las variables de Supabase la app arranca igual: la API responde `/api/v1/health` y la portada avisa "Supabase no configurado".
 
-Usuario Administrador de prueba: lo crea `supabase/seed.sql` (ver `docs/phases/phase-1-auth.md`).
+Usuarios de prueba (solo desarrollo), contraseña `Mambru2026!`: `admin@mambru.test` (Administrador), `trabajador@mambru.test` (Trabajador) y `pendiente@mambru.test` (Trabajador pendiente de aprobación). Los crea `supabase/seed.sql`.
 
 ## Scripts
 | Script | Qué hace |
 | --- | --- |
 | `npm run dev` | Frontend y backend en paralelo |
 | `npm run check` | Lint, tipos y tests de todo el repo |
-| `npm run db:push` | Aplica migraciones pendientes y `seed.sql` al proyecto de `DATABASE_URL` (`-- --dry-run` para revisar) |
+| `npm run db:push` | Aplica migraciones pendientes y luego `seed.sql` al proyecto de `DATABASE_URL` (`-- --dry-run` para revisar) |
+| `npm run db:seed` | Vuelve a aplicar `supabase/seed.sql` (idempotente; `db:push` ya lo ejecuta) |
 | `npm run db:types` | Genera los tipos TypeScript del esquema (requiere Docker) |
 | `npm run db:new -- <nombre>` | Crea una migración vacía |
 

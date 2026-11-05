@@ -5,6 +5,7 @@
     "dev": "concurrently -n web,api -c yellow,blue \"npm --prefix frontend run dev\" \"cd backend && uv run fastapi dev app/main.py --host 0.0.0.0\"",
     "check": "npm --prefix frontend run check && cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest -q",
     "db:push": "bash scripts/db.sh push",
+    "db:seed": "bash scripts/db.sh seed",
     "db:types": "bash scripts/db.sh types",
     "db:new": "supabase migration new"
   },
