@@ -39,9 +39,9 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### Compras
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `POST /compras` | A | `{ proveedor_id, items: [{ material_id, cantidad, precio_unitario }], evidencia_path? }` → compra con total | BR-029 | 3 |
-| `GET /compras/pendientes` | T | → `[{ id, codigo, proveedor, fecha, items: [{ material_id, nombre, unidad, cantidad, cantidad_recibida }] }]` **sin precios** | BR-004 | 3 |
-| `POST /compras/{id}/recepciones` | T | `{ items: [{ material_id, cantidad }] }` → `{ recepcion_id, estado_compra }` | BR-007, 008 | 3 |
+| `POST /compras` | A | `{ proveedor_id, items: [{ material_id, cantidad > 0 (3 dec.), precio_unitario ≥ 0 (4 dec.) }] (1 a 50, sin repetir material), evidencia_path? }` → `201` `{ id, codigo, proveedor_id, fecha, estado: PENDIENTE, total, evidencia_path, creado_por, creado_en, items: [{ id, material_id, cantidad, cantidad_recibida, precio_unitario }] }`. El **total lo calcula el servidor** (Σ cantidad × precio, a céntimos); si el cliente envía `total` se ignora. `evidencia_path` solo como `compras/<uuid>.<jpg\|png\|webp\|pdf>` (Q-38), si no 422. 404 si el proveedor o un material no existe; 400 `REGLA_NEGOCIO` si el proveedor o un material está inactivo o el proveedor no ofrece el material | BR-029 | 3 |
+| `GET /compras/pendientes` | T | → `[{ id, codigo, proveedor, fecha, estado: PENDIENTE\|PARCIAL, items: [{ material_id, nombre, unidad, cantidad, cantidad_recibida }] }]`, de la más antigua a la más nueva. **Sin precios ni total**: ningún campo del esquema contiene "precio" ni "total" (test RNF-02) | BR-004 | 3 |
+| `POST /compras/{id}/recepciones` | T | `{ items: [{ material_id, cantidad > 0 }] (sin repetir), confirmar_exceso?: false }` → `201` `{ recepcion_id, estado_compra, observacion }`. En una transacción con la compra bloqueada (`FOR UPDATE`): inserta la recepción, suma `cantidad_recibida`, llama a `inventario.service.entrada(origen=COMPRA, origen_id=recepcion_id)` por material y deja la compra en `PARCIAL` o `RECIBIDA` (todos los ítems con recibido ≥ pedido). Si una cantidad supera lo pendiente: sin `confirmar_exceso` → 400 `REGLA_NEGOCIO` con `detalle.excesos` y sin cambios; con `confirmar_exceso: true` se acepta y el texto queda en `recepciones.observacion`. 400 si la compra ya está `RECIBIDA` o si un material no está en la compra; 404 si la compra no existe | BR-007, 008 | 3 |
 
 ### Producción
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |

@@ -8,7 +8,7 @@ import type {
 } from '@/features/inventario/types/inventario.types'
 import { api } from '@/shared/lib/api'
 import { requireSupabase } from '@/shared/lib/supabase'
-import { errorCatalogo } from './supabase-error'
+import { errorSupabase } from '@/shared/lib/supabase-error'
 
 export const TAMANO_PAGINA = 20
 
@@ -33,7 +33,7 @@ export async function listarMovimientos(f: FiltrosMovimientos): Promise<PaginaMo
   if (f.hasta) consulta = consulta.lte('creado_en', finDelDia(f.hasta))
   const desde = f.pagina * TAMANO_PAGINA
   const { data, error, count } = await consulta.range(desde, desde + TAMANO_PAGINA - 1)
-  if (error) throw errorCatalogo(error, 'cargar los movimientos')
+  if (error) throw errorSupabase(error, 'cargar los movimientos')
   return {
     total: count ?? 0,
     filas: data.map(({ material, producto, usuario, ...m }) => ({
@@ -66,12 +66,12 @@ export async function listarAlertasNoLeidas(): Promise<Alerta[]> {
     .select('*')
     .eq('leida', false)
     .order('creado_en', { ascending: false })
-  if (error) throw errorCatalogo(error, 'cargar las alertas')
+  if (error) throw errorSupabase(error, 'cargar las alertas')
   return data
 }
 
 /** El navegador solo puede cambiar `leida` (privilegio por columna). */
 export async function marcarAlertasLeidas(ids: string[]): Promise<void> {
   const { error } = await requireSupabase().from('alertas').update({ leida: true }).in('id', ids)
-  if (error) throw errorCatalogo(error, 'marcar las alertas')
+  if (error) throw errorSupabase(error, 'marcar las alertas')
 }

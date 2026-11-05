@@ -8,9 +8,10 @@ import { MovimientoModal } from '@/features/inventario/components/MovimientoModa
 import { ProductoDrawer } from '@/features/inventario/components/ProductoDrawer'
 import { ProductosTable } from '@/features/inventario/components/ProductosTable'
 import { useMateriales, useProductos } from '@/features/inventario/hooks/useCatalogo'
-import { coincide, desdeMaterial, desdeProducto } from '@/features/inventario/lib/item-movimiento'
+import { desdeMaterial, desdeProducto } from '@/features/inventario/lib/item-movimiento'
 import type { Material, Producto } from '@/features/inventario/types/inventario.types'
 import type { ItemMovimiento } from '@/features/inventario/types/item-movimiento'
+import { coincide } from '@/shared/lib/buscar'
 import { Button, Card, Input, PageHeader, Tabs } from '@/shared/ui'
 
 type Pestana = 'materiales' | 'productos'

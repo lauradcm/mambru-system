@@ -10,8 +10,7 @@ import httpx
 import psycopg
 import pytest
 
-from app.core.config import get_settings
-from tests.conftest import Conn, CrearUsuario, como_usuario
+from tests.conftest import Conn, CrearUsuario, cliente_rest, como_usuario
 
 HOJAS = "b0000000-0000-4000-8000-000000000001"  # material del seed
 
@@ -122,16 +121,7 @@ async def test_br012_alerta_solo_puede_marcarse_leida(
 
 @pytest.fixture
 def rest(token_admin_real: str) -> httpx.Client:
-    settings = get_settings()
-    if not settings.supabase_publishable_key:
-        pytest.skip("Sin SUPABASE_PUBLISHABLE_KEY: integración REST omitida.")
-    return httpx.Client(
-        base_url=f"{settings.supabase_url}/rest/v1",
-        headers={
-            "apikey": settings.supabase_publishable_key,
-            "Authorization": f"Bearer {token_admin_real}",
-        },
-    )
+    return cliente_rest(token_admin_real)
 
 
 def test_br013_rest_admin_no_puede_escribir_stock_actual(rest: httpx.Client) -> None:

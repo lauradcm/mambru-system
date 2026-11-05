@@ -1,5 +1,5 @@
 -- Datos de prueba (idempotentes). SOLO DESARROLLO: contraseñas conocidas.
--- Se aplica con `npm run db:push` (supabase db push --include-seed).
+-- Se aplica con `npm run db:push` (migraciones y luego este archivo, Q-24).
 
 -- Q-03: en desarrollo los registros nuevos quedan activos.
 update public.app_config set registro_auto_activo = true where id = 1;
@@ -147,3 +147,70 @@ select 'STOCK_MINIMO', m.id,
 from public.materiales m
 where m.id = 'b0000000-0000-4000-8000-000000000004' and m.stock_actual < m.stock_minimo
 on conflict (tipo, ref_id) where not leida do nothing;
+
+-- ── Fase 3 · Compras ──────────────────────────────────────────────────────────────────────────
+-- RUC de prueba (11 dígitos, no corresponden a empresas reales).
+insert into public.proveedores (id, razon_social, ruc, contacto_nombre, telefono, correo) values
+  ('d0000000-0000-4000-8000-000000000001', 'Papelera Andina S.A.C.', '20512345671',
+   'Miguel Torres', '987654321', 'ventas@papeleraandina.test'),
+  ('d0000000-0000-4000-8000-000000000002', 'Distribuidora Lima Papel E.I.R.L.', '20498765432',
+   'Ana Rojas', '912345678', 'pedidos@limapapel.test'),
+  ('d0000000-0000-4000-8000-000000000003', 'Insumos Gráficos del Sur S.A.C.', '20601234567',
+   'Jorge Mamani', '956789123', 'contacto@graficosdelsur.test'),
+  ('d0000000-0000-4000-8000-000000000004', 'Embalajes Rímac S.R.L.', '20555666777',
+   'Lucía Flores', '934567890', 'ventas@embalajesrimac.test')
+on conflict (id) do nothing;
+
+-- Cada material lo ofrecen dos proveedores (para la vista "Comparar").
+insert into public.proveedor_materiales (proveedor_id, material_id)
+select ('d0000000-0000-4000-8000-00000000000' || p)::uuid, ('b0000000-0000-4000-8000-00000000000' || m)::uuid
+from (values (1, 1), (1, 2), (1, 3),
+             (2, 1), (2, 3), (2, 5), (2, 6), (2, 7), (2, 8),
+             (3, 2), (3, 4), (3, 7),
+             (4, 4), (4, 5), (4, 6), (4, 8)) as v (p, m)
+on conflict do nothing;
+
+-- Dos cotizaciones por material y proveedor (precio por millar; el unitario lo calcula la base,
+-- BR-006): la reciente y una de hace unos 2 meses, para el gráfico "Historial de precio".
+insert into public.cotizaciones (id, proveedor_id, material_id, fecha, precio_millar, creado_por)
+select ('e0000000-0000-4000-8000-0000000000' || lpad(v.n::text, 2, '0'))::uuid,
+  ('d0000000-0000-4000-8000-00000000000' || v.p)::uuid,
+  ('b0000000-0000-4000-8000-00000000000' || v.m)::uuid,
+  current_date - v.dias, v.millar, 'a0000000-0000-4000-8000-000000000001'
+from (values
+  (1, 1, 1, 30, 45.00),     (2, 2, 1, 10, 48.50),      -- Hojas bond A4
+  (3, 1, 2, 28, 820.00),    (4, 3, 2, 12, 790.00),     -- Cartulina dúplex
+  (5, 1, 3, 25, 350.00),    (6, 2, 3, 8, 365.00),      -- Papel kraft
+  (7, 3, 4, 20, 12500.00),  (8, 4, 4, 6, 11800.00),    -- Pegamento (por kg)
+  (9, 2, 5, 18, 4800.00),   (10, 4, 5, 5, 4500.00),    -- Cinta de embalaje
+  (11, 2, 6, 22, 65.00),    (12, 4, 6, 9, 60.00),      -- Asa de papel
+  (13, 2, 7, 26, 88000.00), (14, 3, 7, 7, 85000.00),   -- Tinta (por litro)
+  (15, 2, 8, 15, 1600.00),  (16, 4, 8, 4, 1500.00),    -- Caja de cartón
+  -- Cotizaciones anteriores de cada par
+  (17, 1, 1, 75, 43.00),    (18, 2, 1, 60, 49.00),
+  (19, 1, 2, 70, 780.00),   (20, 3, 2, 62, 805.00),
+  (21, 1, 3, 68, 340.00),   (22, 2, 3, 55, 360.00),
+  (23, 3, 4, 66, 12000.00), (24, 4, 4, 50, 12200.00),
+  (25, 2, 5, 64, 4600.00),  (26, 4, 5, 52, 4700.00),
+  (27, 2, 6, 72, 62.00),    (28, 4, 6, 58, 63.00),
+  (29, 2, 7, 74, 90000.00), (30, 3, 7, 57, 82000.00),
+  (31, 2, 8, 61, 1550.00),  (32, 4, 8, 49, 1580.00)
+) as v (n, p, m, dias, millar)
+on conflict (id) do nothing;
+
+-- Dos compras pendientes (como las registraría POST /compras: total = Σ cantidad × precio).
+insert into public.compras (id, proveedor_id, fecha, total, creado_por)
+select v.id, v.proveedor, current_date - v.dias, v.total, 'a0000000-0000-4000-8000-000000000001'
+from (values
+  ('f0000000-0000-4000-8000-000000000001'::uuid, 'd0000000-0000-4000-8000-000000000001'::uuid, 2, 610.00),
+  ('f0000000-0000-4000-8000-000000000002'::uuid, 'd0000000-0000-4000-8000-000000000004'::uuid, 1, 240.00)
+) as v (id, proveedor, dias, total)
+-- Sin `on conflict`: así una nueva corrida no consume números de compras_seq.
+where not exists (select 1 from public.compras c where c.id = v.id);
+
+insert into public.compra_items (compra_id, material_id, cantidad, precio_unitario) values
+  ('f0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 10000, 0.0450),
+  ('f0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000002', 200, 0.8000),
+  ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000005', 20, 4.5000),
+  ('f0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000008', 100, 1.5000)
+on conflict (compra_id, material_id) do nothing;

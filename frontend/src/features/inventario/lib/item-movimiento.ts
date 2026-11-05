@@ -16,15 +16,3 @@ export function desdeProducto(p: Producto): ItemMovimiento {
     disponible: p.stock_disponible,
   }
 }
-
-/** Búsqueda local por código o nombre, sin tildes ni mayúsculas. */
-export function coincide(texto: string, ...campos: string[]): boolean {
-  const normalizar = (s: string) =>
-    s
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-      .trim()
-  const buscado = normalizar(texto)
-  return buscado === '' || campos.some((c) => normalizar(c).includes(buscado))
-}

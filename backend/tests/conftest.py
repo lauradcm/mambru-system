@@ -138,9 +138,8 @@ async def como_usuario(conn: Conn, uid: UUID) -> None:
     )
 
 
-@pytest.fixture
-async def token_admin_real() -> str:
-    """Token real de Supabase del Administrador del seed (se salta sin credenciales)."""
+async def _token_real(correo: str) -> str:
+    """Token real de Supabase de un usuario del seed (se salta sin credenciales)."""
     settings = get_settings()
     if not (settings.supabase_url and settings.supabase_secret_key.get_secret_value()):
         pytest.skip("Sin SUPABASE_URL o SUPABASE_SECRET_KEY: integración omitida.")
@@ -149,7 +148,28 @@ async def token_admin_real() -> str:
             "/token",
             params={"grant_type": "password"},
             headers={"apikey": settings.supabase_secret_key.get_secret_value()},
-            json={"email": "admin@mambru.test", "password": "Mambru2026!"},
+            json={"email": correo, "password": "Mambru2026!"},
         )
     res.raise_for_status()
     return str(res.json()["access_token"])
+
+
+@pytest.fixture
+async def token_admin_real() -> str:
+    return await _token_real("admin@mambru.test")
+
+
+@pytest.fixture
+async def token_trabajador_real() -> str:
+    return await _token_real("trabajador@mambru.test")
+
+
+def cliente_rest(token: str) -> httpx.Client:
+    """PostgREST de Supabase como el navegador: clave publicable + JWT del usuario."""
+    settings = get_settings()
+    if not settings.supabase_publishable_key:
+        pytest.skip("Sin SUPABASE_PUBLISHABLE_KEY: integración REST omitida.")
+    return httpx.Client(
+        base_url=f"{settings.supabase_url}/rest/v1",
+        headers={"apikey": settings.supabase_publishable_key, "Authorization": f"Bearer {token}"},
+    )

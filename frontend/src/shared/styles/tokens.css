@@ -42,6 +42,13 @@
   --color-danger-soft: #fbe3e3;
   --color-danger-text: #9e2a2a;
 
+  /* Series de gráficos (identidad, en este orden). Validadas con la skill dataviz: separación
+     para daltonismo y visión normal; 3 y 4 bajo 3:1 → siempre con leyenda y tabla al lado. */
+  --color-chart-1: #2a78d6;
+  --color-chart-2: #eb6834;
+  --color-chart-3: #1baf7a;
+  --color-chart-4: #eda100;
+
   /* Tipografía (ASUNCIÓN: Outfit; confirmar en el Figma) */
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
 

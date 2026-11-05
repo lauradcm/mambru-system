@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from '@/app/AppLayout'
 import { authRoutes, authRutasProtegidas, ProtectedRoute } from '@/features/auth'
+import { comprasRoutes } from '@/features/compras'
 import { dashboardRoutes } from '@/features/dashboard'
 import { inventarioRoutes } from '@/features/inventario'
 import { usuariosRoutes } from '@/features/usuarios'
@@ -8,7 +9,7 @@ import { seccionesPendientes } from '@/shared/config/navigation'
 import { ProximamentePage } from '@/shared/layout/ProximamentePage'
 import type { RutaProtegida } from '@/shared/types/rutas'
 
-const FASE_ACTUAL = 2
+const FASE_ACTUAL = 3
 
 // Módulos de fases futuras: misma protección por rol y un marcador de posición.
 const proximamente: RutaProtegida[] = seccionesPendientes(FASE_ACTUAL).map((s) => ({
@@ -21,6 +22,7 @@ const privadas: RutaProtegida[] = [
   ...dashboardRoutes,
   ...usuariosRoutes,
   ...inventarioRoutes,
+  ...comprasRoutes,
   ...authRutasProtegidas,
   ...proximamente,
 ]
