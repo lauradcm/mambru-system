@@ -81,6 +81,24 @@ export function MovimientosTable(props: MovimientosTableProps) {
       cargando={cargando}
       error={error}
       onReintentar={onReintentar}
+      tarjeta={(m) => (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-medium">{m.item}</p>
+            <Badge tone={TONO_TIPO[m.tipo]}>{ETIQUETA_TIPO[m.tipo]}</Badge>
+          </div>
+          <p className="tabular-nums">
+            {signo(m.tipo)}
+            {formatCantidad(m.cantidad)} · queda {formatCantidad(m.stock_resultante)}
+            {m.unidad ? ` ${m.unidad}` : ''}
+          </p>
+          <p className="text-[13px] text-muted">
+            {formatFechaHora(m.creado_en)} · {ETIQUETA_ORIGEN[m.origen]} ·{' '}
+            {m.usuario ?? 'Otro usuario'}
+          </p>
+          {m.motivo && <p className="text-[13px]">“{m.motivo}”</p>}
+        </div>
+      )}
       vacio={
         <EmptyState
           icon={<History size={20} />}

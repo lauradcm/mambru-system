@@ -79,6 +79,33 @@ export function MaterialesTable(props: MaterialesTableProps) {
       cargando={cargando}
       error={error}
       onReintentar={onReintentar}
+      tarjeta={(m) => (
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="font-medium">{m.nombre}</p>
+            <p className="text-[13px] text-muted">
+              {m.codigo} · mínimo {formatCantidad(m.stock_minimo)} {m.unidad}
+              {!m.activo && ' · Inactivo'}
+            </p>
+          </div>
+          <NivelStock stock={m.stock_actual} minimo={m.stock_minimo} unidad={m.unidad} />
+          <div className="flex gap-2">
+            <Button variant="secondary" size="lg" fullWidth onClick={() => onMovimiento(m)}>
+              Registrar movimiento
+            </Button>
+            {onEditar && (
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => onEditar(m)}
+                aria-label={`Editar ${m.nombre}`}
+              >
+                Editar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       vacio={
         <EmptyState
           icon={<Package size={20} />}

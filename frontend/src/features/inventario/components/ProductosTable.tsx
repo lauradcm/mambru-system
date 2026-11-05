@@ -90,6 +90,42 @@ export function ProductosTable(props: ProductosTableProps) {
       cargando={cargando}
       error={error}
       onReintentar={onReintentar}
+      tarjeta={(p) => (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <Link
+                to={`/inventario/productos/${p.id}`}
+                className="font-medium underline-offset-4 hover:underline"
+              >
+                {p.nombre}
+              </Link>
+              <p className="text-[13px] text-muted">
+                {p.codigo} · {formatSoles(p.precio_venta)}
+                {!p.activo && ' · Inactivo'}
+              </p>
+            </div>
+            {p.stock_disponible <= 0 && <Badge tone="warning">Sin disponible</Badge>}
+          </div>
+          <dl className="grid grid-cols-3 gap-2 text-center">
+            {(
+              [
+                ['Stock', p.stock_actual],
+                ['Reservado', p.stock_reservado],
+                ['Disponible', p.stock_disponible],
+              ] as const
+            ).map(([etiqueta, valor]) => (
+              <div key={etiqueta} className="rounded-control bg-bg px-2 py-2">
+                <dt className="text-[13px] text-muted">{etiqueta}</dt>
+                <dd className="font-semibold tabular-nums">{formatCantidad(valor)}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button variant="secondary" size="lg" fullWidth onClick={() => onMovimiento(p)}>
+            Registrar movimiento
+          </Button>
+        </div>
+      )}
       vacio={
         <EmptyState
           icon={<Boxes size={20} />}
