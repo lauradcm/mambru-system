@@ -15,7 +15,7 @@
 - [x] **4.3 Mermas y avance (1–2 h).** `POST /mermas` (BR-017); `GET /produccion/avance` (BR-019).
 - [x] **4.4 Pantalla de producción (2 h).** Tarjetas de resumen, tabla de lotes con diferencia y origen, gráfico "Avance frente a la meta" con selector de periodo. Metas con CRUD directo (Administrador).
 - [x] **4.5 Nuevo lote, paso a paso (2–3 h).** Producto y cantidad → origen → materiales esperados con campo "Cantidad usada" y aviso de faltantes. Pensado para tableta.
-- [ ] **4.6 Registrar producción (1–2 h).** Cantidad elaborada, diferencia en vivo, causa y opción "Registrar merma" si es menor.
+- [x] **4.6 Registrar producción (1–2 h).** Cantidad elaborada, diferencia en vivo, causa y opción "Registrar merma" si es menor.
 - [ ] **4.7 Acción "Diseño renovado" (1 h).** En el detalle de producto, el Administrador reinicia el contador al cambiar el diseño (endpoint pequeño en inventario o produccion; documentarlo en `04-api-contracts.md`).
 
 ## Criterios de aceptación
