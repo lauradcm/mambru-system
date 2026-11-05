@@ -69,7 +69,9 @@ Pantalla partida 50/50 en escritorio; en celular solo el formulario con una fran
 - Registro, "recuperar contraseña" y "cuenta pendiente" reutilizan el mismo layout (`AuthLayout`) cambiando solo el panel derecho.
 
 ## Componentes base (`shared/ui/`)
-`Button` (primary, secondary, ghost, danger; tamaños md y lg), `Input`, `Select`, `Field` (etiqueta + error), `Card`, `StatCard` (KPI con variación y mini gráfico), `Badge` (estados de arriba), `DataTable` (orden, vacío, carga), `Modal`, `Drawer`, `Tabs`, `EmptyState`, `Skeleton`, `Toast`, `PageHeader`. Cada uno en un archivo, con variantes por props tipadas y clases desde tokens. Nada de librerías de componentes completas.
+`Button` (primary, secondary, ghost, danger; tamaños md y lg), `Input`, `Select`, `Field` (etiqueta + error), `Card`, `StatCard` (KPI con variación y mini gráfico), `Badge` (estados de arriba), `DataTable` (orden, vacío, carga; prop `tarjeta` para la vista de celular bajo 768 px), `Modal` (centrado; en celular sube desde abajo), `Drawer`, `Tabs` (tamaño `lg` de 48 px para vistas del Trabajador), `Switch`, `Paginacion`, `EmptyState`, `Skeleton`, `Toast`, `PageHeader`.
+
+**Barra de nivel de stock** (`features/inventario/NivelStock`): danger bajo el mínimo, warning hasta 120 % del mínimo, success por encima; el mínimo es una marca en la mitad de la barra y el nivel siempre va también como `Badge` con texto. Cada uno en un archivo, con variantes por props tipadas y clases desde tokens. Nada de librerías de componentes completas.
 
 Gráficos con Recharts 3: barras con radio 8 px, color `primary-soft` y la barra destacada en `primary`; líneas de 2 px; sin cuadrícula vertical; tooltips con `shadow-pop`.
 

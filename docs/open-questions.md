@@ -35,6 +35,8 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-33 | BR-022 pide reservar "lo disponible" si falta stock; la fase 2 pide `reservar` todo o nada (409). | ASUNCIÓN: `reservar` es todo o nada. En la fase 5 se agrega una variante que reserve `least(n, disponible)` en el mismo UPDATE atómico. | — | Bajo |
 | Q-34 | Una salida manual de un producto ¿puede usar lo reservado para pedidos? | ASUNCIÓN: no; salida y ajuste de productos respetan lo reservado (disponible = físico − reservado, BR-011). La entrega de la fase 5 primero libera y luego da salida en la misma transacción. | MIKLAM | Bajo |
 | Q-35 | El prompt de la fase 2 pide `npm run db:reset`, que no existe y está prohibido contra la nube (R-04). | ASUNCIÓN: se usa `npm run db:push` (migraciones + seed idempotente), como en la fase 1. | — | Ninguno |
+| Q-36 | La RLS de `perfiles` solo deja al Trabajador ver su propio perfil, así que no ve quién registró los movimientos de otros. | ASUNCIÓN: la línea de tiempo y el historial muestran "Otro usuario" en ese caso. Alternativa (cambio de modelo, requiere aprobación): una vista `v_perfiles_publicos (id, nombre)` para `es_activo()`. | Laura | Bajo |
+| Q-37 | `DataTable` en celular: con muchas columnas, la acción quedaba fuera de vista. | ASUNCIÓN: prop opcional `tarjeta` que dibuja una lista bajo 768 px; Usuarios sigue igual. | — | Ninguno |
 
 ## Resueltas
 | # | Decisión | Fecha |
