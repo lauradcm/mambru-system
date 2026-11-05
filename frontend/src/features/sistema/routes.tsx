@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router'
 import { InicioPage } from '@/features/sistema/pages/InicioPage'
+import type { RutaProtegida } from '@/shared/types/rutas'
 
-export const sistemaRoutes: RouteObject[] = [{ path: '/', element: <InicioPage /> }]
+export const sistemaRoutes: RutaProtegida[] = [{ path: '/', element: <InicioPage /> }]
