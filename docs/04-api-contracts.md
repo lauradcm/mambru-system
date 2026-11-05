@@ -46,9 +46,9 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### Producción
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `POST /lotes` | T | `{ producto_id, cantidad_planificada, origen, pedido_id? }` → lote con `materiales_esperados` y `faltantes` | BR-014, 018 | 4 |
-| `POST /lotes/{id}/consumo` | T | `{ items: [{ material_id, cantidad_real }] }` → lote | BR-015 | 4 |
-| `POST /lotes/{id}/produccion` | T | `{ cantidad_producida, causa_diferencia? }` → lote terminado | BR-016 | 4 |
+| `POST /lotes` | T | `{ producto_id, cantidad_planificada > 0, origen: PEDIDO\|STOCK, pedido_id? }` (PEDIDO exige `pedido_id` y STOCK lo prohíbe: 422) → `201` lote `{ id, numero, producto_id, producto, origen, pedido_id, cantidad_planificada, cantidad_producida, diferencia, causa_diferencia, estado: EN_PROCESO, creado_por, creado_en, terminado_en, materiales: [{ material_id, nombre, unidad, cantidad_esperada, cantidad_real: null }], faltantes: [{ material_id, nombre, unidad, necesario, disponible, faltante }], alerta_renovacion }`. Esperados = receta × cantidad, a milésimas. Los faltantes (frente al stock actual) **no bloquean** la creación. Si el producto es impreso suma 1 a `lotes_desde_cambio_diseno` y, desde 2, crea la alerta `RENOVACION_DISENO` si no hay una sin leer (`alerta_renovacion: true`). 400 si el producto no tiene receta o está inactivo; 404 si no existe | BR-014, 018 | 4 |
+| `POST /lotes/{id}/consumo` | T | `{ items: [{ material_id, cantidad_real ≥ 0 }] }` con **cada** material del lote una vez → lote. Llama a `inventario.service.salida(origen=CONSUMO, origen_id=lote)` por material con cantidad > 0. Una sola vez por lote (400 si ya se registró o si el lote está terminado). 409 `STOCK_INSUFICIENTE` si un material no alcanza, **sin cambios parciales**; 400 si faltan o sobran materiales; 404 si el lote no existe | BR-015 | 4 |
+| `POST /lotes/{id}/produccion` | T | `{ cantidad_producida ≥ 0, causa_diferencia? }` → lote `TERMINADO` con `terminado_en` y `diferencia` (planificado − producido). Exige el consumo registrado y el lote `EN_PROCESO` (400); causa obligatoria si producida < planificada (400). Llama a `inventario.service.entrada(origen=PRODUCCION, origen_id=lote)`. La reserva para la comanda (origen PEDIDO) llega en la fase 5 (`_reservar_para_pedido`) | BR-016 | 4 |
 | `POST /mermas` | T | `{ lote_id?, tipo_item, item_id, cantidad, causa }` → merma | BR-017 | 4 |
 | `GET /produccion/avance?periodo=DIARIA\|SEMANAL\|MENSUAL` | A | → `[{ producto_id, nombre, producido, meta, porcentaje }]` | BR-019 | 4 |
 
@@ -90,6 +90,14 @@ Las cantidades de las respuestas son números JSON (como en PostgREST), no texto
 | `ajuste(conn, tipo_item, item_id, cantidad_nueva, motivo, usuario_id)` | fija el stock al conteo; motivo obligatorio; no baja de lo reservado | 009, 010, 012 |
 | `reservar(conn, producto_id, cantidad) -> Decimal` | todo o nada sobre el disponible, si no `StockInsuficiente`; sin movimiento | 009, 011 |
 | `liberar(conn, producto_id, cantidad)` | resta de lo reservado, nunca más de lo reservado; sin movimiento | 009 |
+
+`app/features/inventario/catalogo.py` (sin cambios de stock):
+| Función | Efecto | BR |
+| --- | --- | --- |
+| `obtener_producto(conn, producto_id) -> Producto` | datos del producto (404 si no existe) | — |
+| `materiales_de_receta(conn, producto_id, cantidad) -> [MaterialRequerido]` | receta × cantidad a milésimas, con el stock actual y el faltante de cada material | 014 |
+| `contar_lote_impreso(conn, producto_id) -> bool` | suma un lote al diseño vigente (solo impresos); desde 2 crea la alerta `RENOVACION_DISENO` sin duplicar | 018 |
+| `renovar_diseno(producto_id) -> Producto` | contador a 0 y alerta de diseño pendiente leída (transacción propia) | 018 |
 
 ## Tiempo de respuesta
 Percentil 95 menor a 3 s con 10 usuarios concurrentes en confirmar pedido, consultar stock y registrar entrega (RNF-05). El webhook responde en menos de 1 s (RNF-06).
