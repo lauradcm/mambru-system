@@ -42,10 +42,12 @@ const MOSAICO: [Color, string][] = [
 
 interface LoginArtProps {
   className?: string
+  /** Solo el mosaico, sin la M ni la corona (franja superior en celular). */
+  soloMosaico?: boolean
 }
 
 /** Mosaico de la marca con la "M" manuscrita y la corona (panel izquierdo del login). */
-export function LoginArt({ className }: LoginArtProps) {
+export function LoginArt({ className, soloMosaico = false }: LoginArtProps) {
   return (
     <svg
       viewBox="0 0 290 378"
@@ -58,24 +60,28 @@ export function LoginArt({ className }: LoginArtProps) {
       {MOSAICO.map(([color, puntos]) => (
         <polygon key={puntos} points={puntos} className={relleno[color]} />
       ))}
-      {/* "M" manuscrita: dos arcos y una cola con remate. */}
-      <path
-        d="M98 252 C84 258 72 246 80 230 C66 196 80 148 112 140 C134 134 142 172 142 216 C150 172 166 140 186 146 C206 152 198 208 204 238 C210 264 228 268 240 252"
-        className="fill-none stroke-surface"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Corona de trazos sobre la M. */}
-      <g
-        className="fill-none stroke-surface"
-        strokeWidth="4"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        <path d="M166 132 L162 102 L182 118 L200 96 L218 118 L240 100 L238 132 Z" />
-        <path d="M174 128 L178 112 M192 128 L200 108 L208 128 M222 128 L230 110" />
-      </g>
+      {!soloMosaico && (
+        <>
+          {/* "M" manuscrita: dos arcos y una cola con remate. */}
+          <path
+            d="M98 252 C84 258 72 246 80 230 C66 196 80 148 112 140 C134 134 142 172 142 216 C150 172 166 140 186 146 C206 152 198 208 204 238 C210 264 228 268 240 252"
+            className="fill-none stroke-surface"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Corona de trazos sobre la M. */}
+          <g
+            className="fill-none stroke-surface"
+            strokeWidth="4"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M166 132 L162 102 L182 118 L200 96 L218 118 L240 100 L238 132 Z" />
+            <path d="M174 128 L178 112 M192 128 L200 108 L208 128 M222 128 L230 110" />
+          </g>
+        </>
+      )}
     </svg>
   )
 }

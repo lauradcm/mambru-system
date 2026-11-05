@@ -15,7 +15,7 @@ export function AuthLayout() {
         <LoginArt className="absolute inset-0 size-full" />
       </div>
       <div aria-hidden className="h-24 overflow-hidden lg:hidden">
-        <LoginArt className="size-full" />
+        <LoginArt className="size-full" soloMosaico />
       </div>
 
       <main className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-6 py-10 lg:min-h-dvh">

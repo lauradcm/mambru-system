@@ -9,6 +9,7 @@ interface AuthState {
   actualizarSesion: (sesion: Sesion) => void
   marcarPendiente: () => void
   limpiar: () => void
+  olvidarPendiente: () => void
 }
 
 /** Solo sesión y perfil (estado de cliente). Lo sincroniza useEscucharSesion. */
@@ -26,4 +27,5 @@ export const useAuthStore = create<AuthState>()((set) => ({
       sesion: null,
       perfil: null,
     })),
+  olvidarPendiente: () => set({ estado: 'anonimo' }),
 }))
