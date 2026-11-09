@@ -18,6 +18,7 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 | 409 | `STOCK_INSUFICIENTE` | Una salida dejaría stock negativo (BR-009) |
 | 409 | `CONFLICTO` | Duplicado o estado concurrente |
 | 422 | `VALIDACION` | Payload inválido (detalle con campos de Pydantic) |
+| 422 | `IMPORTACION_INVALIDA` | Histórico de ventas con filas inválidas: `detalle.filas_invalidas` = `[{ fila, motivo }]`; no se importa nada (BR-030) |
 | 503 | `NO_DISPONIBLE` | Integración apagada: webhook de WhatsApp sin `WHATSAPP_APP_SECRET` (Q-73) |
 
 ## Endpoints
@@ -76,11 +77,12 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### Reportes y planificación
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `POST /ventas/importar` | A | multipart `archivo` (.xlsx o .csv) → `{ importadas }` o 422 con `filas_invalidas` | BR-030 | 7 |
-| `GET /reportes/{tipo}?desde&hasta&comparar_desde&comparar_hasta` | A | `tipo` = inventario \| produccion \| ventas \| mermas → `{ resumen, series, filas }` | — | 7 |
-| `GET /reportes/{tipo}/exportar?formato=pdf\|xlsx&…` | A | → archivo | — | 7 |
-| `GET /demanda/{producto_id}?meses=12` | A | → `{ historico: [{ mes, venta }], estimado: [{ mes, venta }], meta }` | BR-031 | 7 |
-| `GET /dashboard` | T | → indicadores según rol | — | 7 |
+| `POST /ventas/importar` | A | multipart `archivo` (.xlsx o .csv, ≤ 5 MB, ≤ 20 000 filas; columnas `fecha, codigo_producto, cantidad, precio_unitario, cliente?`) → `{ importadas, total, desde, hasta }`. Una fila inválida → `422 IMPORTACION_INVALIDA` con `detalle: { total_invalidas, filas_invalidas: [{ fila, motivo }] }` (a lo sumo 200) y no inserta nada; archivo ilegible → la misma forma con `fila: 1` | BR-030 | 7 |
+| `GET /ventas/importar/plantilla` | A | → `.xlsx` con los encabezados y dos filas de ejemplo | BR-030 | 7 |
+| `GET /reportes/{tipo}?desde&hasta&comparar_desde&comparar_hasta` | A | `tipo` = inventario \| produccion \| ventas \| mermas (otro → `404`). Fechas `aaaa-mm-dd` de Lima, ambas incluidas; por defecto, el mes en curso hasta hoy, comparado con el periodo anterior de igual duración. → `{ tipo, titulo, periodo: { desde, hasta }, comparado_con, resumen: { titulo, formato, actual, anterior, variacion }, series: [{ etiqueta, actual, anterior }], columnas: [{ clave, titulo, formato }], filas: [{…}] }`. La serie alinea los periodos por posición: por día, o por mes si alguno pasa de 62 días. `variacion` es nula si el anterior es 0. Fechas al revés → `400` | — | 7 |
+| `GET /reportes/{tipo}/exportar?formato=pdf\|xlsx&…` | A | mismos filtros → archivo adjunto `reporte-<tipo>-<desde>-a-<hasta>.<ext>` con logo y colores de la marca | — | 7 |
+| `GET /demanda/{producto_id}?meses=12` | A | `meses` de 3 a 36 → `{ producto_id, producto, historico: [{ mes, venta }], estimado: [{ mes, venta }], meta }`. `historico`: unidades de los `meses` meses completos (sin el mes en curso); `estimado`: promedio de los 3 meses previos para cada mes del histórico y para el mes en curso (el último); `meta`: meta MENSUAL vigente o `null`. Producto inexistente → `404` | BR-031 | 7 |
+| `GET /dashboard` | T | Administrador → `{ rol: "ADMINISTRADOR", indicadores: [{ id, titulo, valor, formato, variacion, sube_es_bueno, serie }], ingresos_mensuales: [{ mes, total }] (12), produccion_vs_meta: [AvanceOut], pedidos_recientes (5), alertas (5 no leídas) }`. Trabajador → `{ rol: "TRABAJADOR", tareas: [{ id, titulo, cantidad }], entregas_hoy: [{ pedido_id, codigo, cliente, tipo_entrega, fecha_entrega, estado_comanda }] }`, sin montos (BR-004) | — | 7 |
 
 Las cantidades de las respuestas son números JSON (como en PostgREST), no texto.
 

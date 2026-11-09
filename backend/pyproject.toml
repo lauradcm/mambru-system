@@ -5,7 +5,9 @@ description = "API de negocio del ERP MIKLAM (Mambrú)"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.162.0",
+    "fpdf2>=2.9.0",
     "httpx>=0.28.1",
+    "openpyxl>=3.1.5",
     "psycopg-pool>=3.3.3",
     "psycopg[binary]>=3.3.8",
     "pydantic>=2.14.2",
