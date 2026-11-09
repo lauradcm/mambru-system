@@ -124,6 +124,8 @@ def a_pdf(r: ReporteOut) -> bytes:
             emphasis="BOLD", color=_rgb(TEXTO), fill_color=_rgb(PRIMARIO_SUAVE)
         ),
         line_height=6,
+        # Los nombres y causas son largos; los números caben en columnas angostas.
+        col_widths=tuple(3 if c.clave in ("nombre", "causa") else 1.4 for c in r.columnas),
         text_align=tuple(
             "RIGHT" if c.formato in ("soles", "numero") else "LEFT" for c in r.columnas
         ),

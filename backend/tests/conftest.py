@@ -8,6 +8,7 @@
   confíe en esa clave en lugar del JWKS de Supabase.
 """
 
+import asyncio
 import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -94,9 +95,13 @@ async def db_conn(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[Conn]:
     # Abre la transacción externa: todo lo de adentro son savepoints y se revierte al final.
     await conn.execute("select 1")
 
+    # Un service puede abrir varias transacciones en paralelo (dashboard); sobre una sola
+    # conexión de prueba los savepoints deben anidarse en orden, así que se turnan.
+    turno = asyncio.Lock()
+
     @asynccontextmanager
     async def _transaccion_de_prueba() -> AsyncIterator[Conn]:
-        async with conn.transaction():
+        async with turno, conn.transaction():
             yield conn
 
     monkeypatch.setattr(db, "transaction", _transaccion_de_prueba)

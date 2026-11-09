@@ -1,5 +1,7 @@
 """Dashboard según el rol (CUS-19): indicadores del negocio o tareas del día."""
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -31,6 +33,13 @@ def _mes(base: date, n: int) -> date:
     return date(total // 12, total % 12 + 1, 1)
 
 
+async def _leer[T](consulta: Callable[..., Awaitable[T]], *args: object) -> T:
+    """Cada lectura en su conexión del pool, para hacerlas en paralelo: la base está lejos
+    (us-west-2) y en serie el dashboard sumaba ~9 viajes de ida y vuelta (RNF-05)."""
+    async with db.transaction() as conn:
+        return await consulta(conn, *args)
+
+
 def _variacion(actual: float, anterior: float) -> float | None:
     return None if anterior == 0 else round((actual - anterior) / anterior * 100, 1)
 
@@ -42,17 +51,29 @@ async def admin(ahora: datetime | None = None) -> DashboardAdminOut:
     inicio_ant = _mes(inicio_mes, -1)
     fin_ant = min(inicio_ant + (hoy - inicio_mes), inicio_mes - timedelta(days=1))
     semana = hoy - timedelta(days=6)
-    async with db.transaction() as conn:
-        ventas = await repository.ventas_por_dia(conn, inicio_ant, hoy)
-        ingresos = await repository.ingresos_por_mes(conn, _mes(inicio_mes, 1 - MESES_INGRESOS))
-        pedidos = await repository.pedidos_por_dia(
-            conn, _medianoche(semana - timedelta(days=1)), _medianoche(hoy + timedelta(days=1))
-        )
-        comandas = await repository.comandas_por_estado(conn)
-        conteos = await repository.conteos(conn)
-        recientes = await repository.pedidos_recientes(conn)
-        alertas = await repository.alertas(conn)
-    produccion = await avance.avance(Periodo.MENSUAL, ahora)
+    (
+        ventas,
+        ingresos,
+        pedidos,
+        comandas,
+        conteos,
+        recientes,
+        alertas,
+        produccion,
+    ) = await asyncio.gather(
+        _leer(repository.ventas_por_dia, inicio_ant, hoy),
+        _leer(repository.ingresos_por_mes, _mes(inicio_mes, 1 - MESES_INGRESOS)),
+        _leer(
+            repository.pedidos_por_dia,
+            _medianoche(semana - timedelta(days=1)),
+            _medianoche(hoy + timedelta(days=1)),
+        ),
+        _leer(repository.comandas_por_estado),
+        _leer(repository.conteos),
+        _leer(repository.pedidos_recientes),
+        _leer(repository.alertas),
+        avance.avance(Periodo.MENSUAL, ahora),
+    )
 
     ventas_mes = sum(v for d, v in ventas.items() if d >= inicio_mes)
     ventas_ant = sum(v for d, v in ventas.items() if inicio_ant <= d <= fin_ant)
@@ -111,10 +132,11 @@ async def admin(ahora: datetime | None = None) -> DashboardAdminOut:
 
 async def trabajador(ahora: datetime | None = None) -> DashboardTrabajadorOut:
     hoy = (ahora or datetime.now(LIMA)).astimezone(LIMA).date()
-    async with db.transaction() as conn:
-        comandas = await repository.comandas_por_estado(conn)
-        conteos = await repository.conteos(conn)
-        entregas = await repository.entregas_de_hoy(conn, hoy)
+    comandas, conteos, entregas = await asyncio.gather(
+        _leer(repository.comandas_por_estado),
+        _leer(repository.conteos),
+        _leer(repository.entregas_de_hoy, hoy),
+    )
     tareas = [
         ("por_alistar", "Comandas por alistar", comandas.get("PENDIENTE", 0)),
         ("en_alistamiento", "En alistamiento", comandas.get("EN_ALISTAMIENTO", 0)),

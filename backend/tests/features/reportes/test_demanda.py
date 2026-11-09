@@ -54,9 +54,22 @@ async def test_br031_demanda_con_datos_fijos(db_conn: Conn, crear_producto: Crea
     ]
     assert d.estimado[-1].mes == "2019-05"
     assert d.estimado[-1].venta == 120
-    # Estimado de abril = (enero 0 + febrero 100 + marzo 120) / 3.
-    assert dict((p.mes, p.venta) for p in d.estimado)["2019-04"] == 73.33
+    # La primera venta es de febrero: abril aún no tiene 3 meses de historia y no se estima.
+    assert [p.mes for p in d.estimado] == ["2019-05"]
     assert d.meta == 150
+
+
+async def test_br031_meses_sin_ventas_despues_de_la_primera_cuentan_0(
+    db_conn: Conn, crear_producto: CrearItem
+) -> None:
+    producto = await crear_producto()
+    await insertar_venta(db_conn, producto, date(2018, 12, 5), "90")
+    await insertar_venta(db_conn, producto, date(2019, 3, 5), "30")
+    d = await demanda(producto, meses=6, ahora=AHORA)
+    estimado = {p.mes: p.venta for p in d.estimado}
+    assert estimado["2019-03"] == 30  # (dic 90 + ene 0 + feb 0) / 3
+    assert estimado["2019-05"] == 10  # (feb 0 + mar 30 + abr 0) / 3
+    assert "2019-02" not in estimado
 
 
 async def test_producto_inexistente_404(client: AsyncClient, token_admin: str) -> None:

@@ -29,8 +29,9 @@ def _mes(m: date) -> str:
 
 
 async def demanda(producto_id: UUID, meses: int = 12, ahora: datetime | None = None) -> DemandaOut:
-    """Histórico de los `meses` meses completos, la estimación de cada mes desde que hay 3
-    meses previos (línea punteada) y la del mes en curso, más la meta mensual vigente."""
+    """Histórico de los `meses` meses completos, la estimación de cada mes que tiene 3 meses
+    previos desde la primera venta (línea punteada) y la del mes en curso (siempre, el último
+    punto), más la meta mensual vigente."""
     hoy = hoy_lima(ahora)
     mes_actual = hoy.replace(day=1)
     # Se leen 3 meses más para estimar también el primer mes del histórico.
@@ -48,9 +49,12 @@ async def demanda(producto_id: UUID, meses: int = 12, ahora: datetime | None = N
         PuntoDemanda(mes=_mes(m), venta=float(v))
         for m, v in zip(todos[VENTANA:], valores[VENTANA:], strict=True)
     ]
+    # Antes de la primera venta registrada no hay historia: un estimado ahí sería un 0
+    # artificial. Se estima desde que hay 3 meses completos desde esa primera venta.
+    primero = next((i for i, v in enumerate(valores) if v > 0), len(todos))
     estimado = [
         PuntoDemanda(mes=_mes(todos[i]), venta=float(promedio_movil(valores[:i])))
-        for i in range(VENTANA, len(todos))
+        for i in range(max(VENTANA, primero + VENTANA), len(todos))
     ]
     estimado.append(PuntoDemanda(mes=_mes(mes_actual), venta=float(promedio_movil(valores))))
     return DemandaOut(
