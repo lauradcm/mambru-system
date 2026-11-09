@@ -4,7 +4,7 @@ Confirmación, comandas, entrega, pagos, cancelación y devoluciones viven en m�
 todos validan sus cambios de estado con `validar_pedido` y `validar_comanda`.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
@@ -13,7 +13,7 @@ from psycopg.rows import DictRow
 from app.core import db
 from app.core.errors import NoEncontrado, ReglaNegocio, TransicionInvalida
 from app.features.inventario import catalogo
-from app.features.pedidos import repository
+from app.features.pedidos import borradores_repository, repository
 from app.features.pedidos.repository import Conn
 from app.features.pedidos.schemas import (
     EstadoComanda,
@@ -138,3 +138,21 @@ async def editar_pedido(pedido_id: UUID, datos: PedidoIn) -> PedidoOut:
         )
         await repository.reemplazar_items(conn, pedido_id, lineas)
         return await detalle(conn, pedido_id)
+
+
+# CUS-22: los usa el webhook de WhatsApp dentro de su propia transacción (BR-021).
+async def cliente_por_telefono(conn: Conn, telefono: str) -> UUID | None:
+    return await borradores_repository.cliente_por_telefono(conn, telefono)
+
+
+async def crear_borrador_whatsapp(conn: Conn, cliente_id: UUID | None, texto: str) -> UUID:
+    """Sin cliente si el número no está registrado: el Trabajador lo asigna al completarlo."""
+    validar_pedido(None, P.BORRADOR)
+    return await borradores_repository.insertar_borrador_whatsapp(conn, cliente_id, texto)
+
+
+async def agregar_texto_borrador(
+    conn: Conn, pedido_id: UUID, linea: str, ventana: timedelta
+) -> bool:
+    """False si el pedido ya no es un borrador de WhatsApp o salió de la ventana (Q-69)."""
+    return await borradores_repository.agregar_texto(conn, pedido_id, linea, ventana)

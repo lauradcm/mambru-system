@@ -1,22 +1,20 @@
 import { Plus } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { PedidosTable } from '@/features/pedidos/components/PedidosTable'
-import { usePedidos } from '@/features/pedidos/hooks/usePedidos'
-import { ESTADO_PEDIDO } from '@/features/pedidos/lib/etiquetas'
-import type { EstadoPedido } from '@/features/pedidos/types/pedidos.types'
+import { usePedidos, usePedidosRealtime } from '@/features/pedidos/hooks/usePedidos'
+import { enPestana, etiquetaPestana, PESTANAS, type Pestana } from '@/features/pedidos/lib/bandeja'
 import { SECCIONES } from '@/shared/config/navigation'
 import { Button, Card, PageHeader, Tabs } from '@/shared/ui'
 
-const ESTADOS = Object.keys(ESTADO_PEDIDO) as EstadoPedido[]
-
-/** CUS-23: pedidos por estado, con contador en cada pestaña. */
+/** CUS-22 y CUS-23: bandeja de WhatsApp y pedidos por estado, con contadores en vivo. */
 export function PedidosPage() {
   const navigate = useNavigate()
   const pedidos = usePedidos()
+  usePedidosRealtime()
   const [params, setParams] = useSearchParams()
-  const pedida = params.get('estado') as EstadoPedido | null
-  const estado: EstadoPedido = pedida && pedida in ESTADO_PEDIDO ? pedida : 'CONFIRMADO'
-  const contar = (e: EstadoPedido) => pedidos.data?.filter((p) => p.estado === e).length
+  const pedida = params.get('estado') as Pestana | null
+  const estado: Pestana = pedida && PESTANAS.includes(pedida) ? pedida : 'CONFIRMADO'
+  const contar = (t: Pestana) => pedidos.data?.filter((p) => enPestana(p, t)).length
 
   return (
     <>
@@ -35,20 +33,20 @@ export function PedidosPage() {
           size="lg"
           activa={estado}
           onCambiar={(e) => setParams({ estado: e }, { replace: true })}
-          tabs={ESTADOS.map((e) => ({
-            id: e,
-            label: ESTADO_PEDIDO[e].plural,
-            contador: contar(e),
-          }))}
+          tabs={PESTANAS.map((t) => ({ id: t, label: etiquetaPestana(t), contador: contar(t) }))}
         />
       </div>
       <Card className="p-2 md:p-4">
         <PedidosTable
-          pedidos={pedidos.data?.filter((p) => p.estado === estado)}
+          pedidos={pedidos.data?.filter((p) => enPestana(p, estado))}
           cargando={pedidos.isPending}
           error={pedidos.error?.message ?? null}
           onReintentar={() => pedidos.refetch()}
-          vacio={`No hay pedidos ${ESTADO_PEDIDO[estado].plural.toLowerCase()}`}
+          vacio={
+            estado === 'WHATSAPP'
+              ? 'No hay mensajes de WhatsApp por revisar'
+              : `No hay pedidos ${etiquetaPestana(estado).toLowerCase()}`
+          }
         />
       </Card>
     </>

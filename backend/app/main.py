@@ -13,6 +13,7 @@ from app.features.inventario.router import router as inventario_router
 from app.features.pedidos.router import router as pedidos_router
 from app.features.produccion.router import router as produccion_router
 from app.features.usuarios.router import router as usuarios_router
+from app.features.whatsapp.router import router as whatsapp_router
 
 
 @asynccontextmanager
@@ -36,6 +37,7 @@ api.include_router(productos_router)
 api.include_router(compras_router)
 api.include_router(produccion_router)
 api.include_router(pedidos_router)
+api.include_router(whatsapp_router)
 
 
 def create_app() -> FastAPI:

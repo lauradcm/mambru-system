@@ -301,7 +301,7 @@ create table pedidos (
   creado_por uuid references perfiles,        -- nulo cuando lo crea el webhook
   creado_en timestamptz not null default now(),
   check (estado <> 'CANCELADO' or length(trim(motivo_cancelacion)) > 0),
-  check (estado = 'BORRADOR' or cliente_id is not null)
+  check (estado in ('BORRADOR', 'CANCELADO') or cliente_id is not null)  -- 0008, Q-76
 );
 create table pedido_items (
   id uuid primary key default gen_random_uuid(),
@@ -383,7 +383,9 @@ create table mensajes_whatsapp (
   pedido_id uuid references pedidos,
   recibido_en timestamptz not null default now()
 );
+-- índices: (telefono, recibido_en desc) para la ventana de Q-69; (pedido_id) para la burbuja.
 ```
+Solo FastAPI escribe (`INSERT … ON CONFLICT (wa_message_id) DO NOTHING RETURNING`). `texto` guarda el texto o la etiqueta de BR-021 (`[audio]`…), sin hora; el borrador acumula las líneas con hora en `pedidos.texto_original`.
 
 ## Seguridad (RLS y privilegios)
 Todas las tablas tienen RLS activado. FastAPI se conecta como `postgres` (no le aplica RLS) y aplica los permisos con `require_role`; el navegador usa el rol `authenticated`.

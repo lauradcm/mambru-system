@@ -13,10 +13,12 @@ import { Button, Input } from '@/shared/ui'
 interface ClienteBuscadorProps {
   clienteId: string
   onCambiar: (id: string) => void
+  /** Celular para precargar al registrar un cliente nuevo (borrador de WhatsApp). */
+  telefonoSugerido?: string
 }
 
 /** Buscador de cliente por nombre o celular, con "Registrar cliente nuevo". */
-export function ClienteBuscador({ clienteId, onCambiar }: ClienteBuscadorProps) {
+export function ClienteBuscador({ clienteId, onCambiar, telefonoSugerido }: ClienteBuscadorProps) {
   const clientes = useClientes()
   const id = useId()
   const [busqueda, setBusqueda] = useState('')
@@ -94,6 +96,7 @@ export function ClienteBuscador({ clienteId, onCambiar }: ClienteBuscadorProps) 
       )}
       <ClienteModal
         abierto={nuevo}
+        telefono={telefonoSugerido}
         onCerrar={() => setNuevo(false)}
         onCreado={(c) => onCambiar(c.id)}
       />

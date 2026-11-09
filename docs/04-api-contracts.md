@@ -18,6 +18,7 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 | 409 | `STOCK_INSUFICIENTE` | Una salida dejaría stock negativo (BR-009) |
 | 409 | `CONFLICTO` | Duplicado o estado concurrente |
 | 422 | `VALIDACION` | Payload inválido (detalle con campos de Pydantic) |
+| 503 | `NO_DISPONIBLE` | Integración apagada: webhook de WhatsApp sin `WHATSAPP_APP_SECRET` (Q-73) |
 
 ## Endpoints
 ### Sistema
@@ -69,8 +70,8 @@ Las lecturas y el CRUD de catálogos no pasan por aquí: el frontend usa Supabas
 ### WhatsApp
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |
 | --- | --- | --- | --- | --- |
-| `GET /webhook/whatsapp` | Meta | `hub.mode`, `hub.verify_token`, `hub.challenge` → challenge en texto | — | 6 |
-| `POST /webhook/whatsapp` | Meta (firma `X-Hub-Signature-256`) | notificación de Meta → `200` inmediato; procesa en segundo plano | BR-021 | 6 |
+| `GET /webhook/whatsapp` | Meta (sin JWT) | `hub.mode=subscribe`, `hub.verify_token`, `hub.challenge` → `200` con el challenge en texto plano; token distinto, modo distinto o `WHATSAPP_VERIFY_TOKEN` vacío → `403` | — | 6 |
+| `POST /webhook/whatsapp` | Meta (sin JWT; firma `X-Hub-Signature-256` = `sha256=` + HMAC-SHA256 del cuerpo crudo con `WHATSAPP_APP_SECRET`) | notificación de Meta → `200` `{ ok: true }` inmediato y procesa `entry[].changes[].value.messages[]` en segundo plano (`BackgroundTasks`). Firma ausente o inválida → `401` y nada se guarda; secreto vacío → `503` (Q-73). Un error al procesar solo se registra en el log; JSON ilegible con firma válida → `200` | BR-021 | 6 |
 
 ### Reportes y planificación
 | Método y ruta | Rol | Cuerpo → Respuesta | BR | Fase |

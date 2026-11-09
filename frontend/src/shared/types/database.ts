@@ -313,6 +313,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"mensajes_whatsapp": {
+                  Row: {
+                    "id": string,"pedido_id": string | null,"recibido_en": string,"telefono": string,"texto": string | null,"wa_message_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"pedido_id"?: string | null,"recibido_en"?: string,"telefono": string,"texto"?: string | null,"wa_message_id": string
+                  }
+                  Update: {
+                    "id"?: string,"pedido_id"?: string | null,"recibido_en"?: string,"telefono"?: string,"texto"?: string | null,"wa_message_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mensajes_whatsapp_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mermas": {
                   Row: {
                     "cantidad": number,"causa": string,"creado_en": string,"creado_por": string,"id": string,"lote_id": string | null,"material_id": string | null,"producto_id": string | null,"tipo_item": Database["public"]['Enums']["tipo_item"]

@@ -66,6 +66,14 @@ Formato: **ASUNCIÓN** = se avanza con esto hasta que alguien confirme lo contra
 | Q-66 | "Historial de compras" para el Trabajador, que no lee `ventas` (BR-004). | ASUNCIÓN: el Administrador ve las ventas con su total; el Trabajador ve los pedidos entregados del cliente, sin montos, con su fecha de entrega. | MIKLAM | Bajo |
 | Q-67 | Formato del celular. | ASUNCIÓN: celular peruano de 9 dígitos que empieza con 9 (se aceptan espacios, guiones, `+51` o `51`); los fijos no se admiten por ahora. | MIKLAM | Bajo: `features/clientes/lib/telefono.ts` |
 | Q-68 | ¿Qué acción directa tiene una comanda en Requiere producción? | ASUNCIÓN: ninguna en la tarjeta: sale con un lote de pedido (o desde el detalle si el stock llegó por otra vía, Q-56). Entregada tampoco. | MIKLAM | Bajo |
+| Q-69 | Un cliente manda varios mensajes seguidos. | ASUNCIÓN: si el mismo teléfono tiene un borrador de origen WHATSAPP creado hace menos de 2 horas, el mensaje se agrega a su `texto_original` como `[HH:MM] texto` (hora de Lima, del `timestamp` de Meta); si no, se crea otro borrador. Un bloqueo por teléfono (`pg_advisory_xact_lock`) evita dos borradores por mensajes simultáneos. | MIKLAM | Bajo: `whatsapp/service.py` (`VENTANA`) |
+| Q-70 | Mensajes que no son texto (audio, imagen, ubicación, sticker…). | ASUNCIÓN: se guardan con una etiqueta (`[audio]`, `[imagen]`…, más el pie de foto si lo hay) y siguen la regla de Q-69, para que el Trabajador revise WhatsApp. No se descargan archivos. | MIKLAM | Bajo |
+| Q-71 | Notificaciones que no son mensajes (`statuses`, otros `field`). | ASUNCIÓN: se responde 200 y no se guarda nada. | — | Bajo |
+| Q-72 | Teléfono de WhatsApp a E.164. | ASUNCIÓN: Meta envía solo dígitos (`51987654321`) → `+51987654321`; 9 dígitos que empiezan con 9 → `+51` delante; otros números se guardan como `+<dígitos>` y no se buscan como cliente (Q-67). | MIKLAM | Bajo |
+| Q-73 | "Webhook apagado" (RNF-10). | ASUNCIÓN: sin `WHATSAPP_APP_SECRET` el POST responde 503 `NO_DISPONIBLE` sin guardar nada; sin `WHATSAPP_VERIFY_TOKEN` el GET responde 403. El resto de la API no depende de esas variables. | — | Bajo |
+| Q-74 | El prompt de la fase 6 pide `npm run db:reset`, que no existe y CLAUDE.md prohíbe contra la nube. | ASUNCIÓN: se usa `npm run db:push` (migración + seed) y `npm run db:types`. | — | Ninguno |
+| Q-75 | "Registrar cliente" desde un borrador de WhatsApp. | ASUNCIÓN: se crea con el CRUD de clientes (Supabase) con el teléfono precargado y queda seleccionado en el formulario; se guarda en el pedido al guardar el borrador (`PUT /pedidos/{id}` exige al menos un producto). | MIKLAM | Bajo |
+| Q-76 | El check de `pedidos` (0006) impedía cancelar un borrador sin cliente (500), algo frecuente con WhatsApp (spam, números desconocidos). | ASUNCIÓN: `0008` permite `CANCELADO` sin cliente; confirmar y entregar siguen exigiéndolo. | — | Bajo |
 
 ## Resueltas
 | # | Decisión | Fecha |
