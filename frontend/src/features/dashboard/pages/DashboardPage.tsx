@@ -1,52 +1,36 @@
-import { motion, useReducedMotion } from 'motion/react'
-import { useIndicadores } from '@/features/dashboard/hooks/useIndicadores'
-import type { Indicador } from '@/features/dashboard/types/dashboard.types'
-import { formatSoles } from '@/shared/lib/format'
-import { slideUp, stagger, variantesSegunMovimiento } from '@/shared/lib/motion'
-import { Badge, PageHeader, Skeleton, StatCard } from '@/shared/ui'
+import { DashboardAdminVista } from '@/features/dashboard/components/DashboardAdminVista'
+import { DashboardTrabajadorVista } from '@/features/dashboard/components/DashboardTrabajadorVista'
+import { useDashboard } from '@/features/dashboard/hooks/useDashboard'
+import { Button, PageHeader, Skeleton } from '@/shared/ui'
 
-const formatear = (i: Indicador) =>
-  i.formato === 'soles' ? formatSoles(i.valor) : i.valor.toLocaleString('es-PE')
-
+/** CUS-19: el dashboard de cada rol con datos reales (GET /dashboard). */
 export function DashboardPage() {
-  const { data, isPending } = useIndicadores()
-  const reducir = useReducedMotion()
-  const tarjeta = variantesSegunMovimiento(slideUp, reducir)
+  const { data, isPending, isError, error, refetch } = useDashboard()
+  const esAdmin = data?.rol === 'ADMINISTRADOR'
 
   return (
     <>
       <PageHeader
         title="Inicio"
-        subtitle="Resumen del día"
-        actions={data?.esEjemplo && <Badge tone="info">Datos de ejemplo</Badge>}
+        subtitle={esAdmin ? 'Resumen del negocio' : 'Tus tareas del día'}
       />
       {isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy>
           {[1, 2, 3, 4].map((n) => (
             <Skeleton key={n} className="h-40 rounded-card" />
           ))}
         </div>
+      ) : isError ? (
+        <div role="alert" className="flex flex-col items-center gap-3 py-12 text-center">
+          <p className="text-danger-text">{error.message}</p>
+          <Button variant="secondary" onClick={() => refetch()}>
+            Reintentar
+          </Button>
+        </div>
+      ) : data.rol === 'ADMINISTRADOR' ? (
+        <DashboardAdminVista datos={data} />
       ) : (
-        // Entrada escalonada (40 ms) una sola vez por montaje (skill motion).
-        <motion.div
-          variants={stagger}
-          initial="oculto"
-          animate="visible"
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-        >
-          {data?.indicadores.map((i) => (
-            <motion.div key={i.id} variants={tarjeta}>
-              <StatCard
-                titulo={i.titulo}
-                valor={formatear(i)}
-                variacion={i.variacion}
-                subirEsBueno={i.subirEsBueno}
-                serie={i.serie}
-                extra={data.esEjemplo && <Badge>Ejemplo</Badge>}
-              />
-            </motion.div>
-          ))}
-        </motion.div>
+        <DashboardTrabajadorVista datos={data} />
       )}
     </>
   )

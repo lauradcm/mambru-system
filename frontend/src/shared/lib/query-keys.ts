@@ -24,7 +24,7 @@ export const qk = {
   },
   dashboard: {
     all: ['dashboard'] as const,
-    indicadores: () => [...qk.dashboard.all, 'indicadores'] as const,
+    resumen: () => [...qk.dashboard.all, 'resumen'] as const,
   },
   inventario: {
     all: ['inventario'] as const,
@@ -55,6 +55,11 @@ export const qk = {
     resumen: () => [...qk.produccion.all, 'resumen'] as const,
     avance: (periodo: string) => [...qk.produccion.all, 'avance', periodo] as const,
     metas: () => [...qk.produccion.all, 'metas'] as const,
+  },
+  reportes: {
+    all: ['reportes'] as const,
+    reporte: (tipo: string, filtros: object) => [...qk.reportes.all, tipo, filtros] as const,
+    demanda: (productoId: string) => [...qk.reportes.all, 'demanda', productoId] as const,
   },
   usuarios: {
     all: ['usuarios'] as const,

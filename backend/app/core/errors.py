@@ -50,6 +50,12 @@ class Conflicto(AppError):
     codigo, status_code = "CONFLICTO", 409
 
 
+class ImportacionInvalida(AppError):
+    """BR-030: el archivo se rechaza completo; `detalle.filas_invalidas` dice qué corregir."""
+
+    codigo, status_code = "IMPORTACION_INVALIDA", 422
+
+
 class NoDisponible(AppError):
     codigo, status_code = "NO_DISPONIBLE", 503
 

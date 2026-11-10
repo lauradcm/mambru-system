@@ -8,6 +8,8 @@ export type CodigoError =
   | 'STOCK_INSUFICIENTE'
   | 'CONFLICTO'
   | 'VALIDACION'
+  | 'IMPORTACION_INVALIDA'
+  | 'NO_DISPONIBLE'
   | 'ERROR_INTERNO'
   | 'SIN_CONEXION'
 

@@ -8,12 +8,13 @@ import { dashboardRoutes } from '@/features/dashboard'
 import { inventarioRoutes } from '@/features/inventario'
 import { pedidosRoutes } from '@/features/pedidos'
 import { produccionRoutes } from '@/features/produccion'
+import { reportesRoutes } from '@/features/reportes'
 import { usuariosRoutes } from '@/features/usuarios'
 import { seccionesPendientes } from '@/shared/config/navigation'
 import { ProximamentePage } from '@/shared/layout/ProximamentePage'
 import type { RutaProtegida } from '@/shared/types/rutas'
 
-const FASE_ACTUAL = 5
+const FASE_ACTUAL = 7
 
 // Módulos de fases futuras: misma protección por rol y un marcador de posición.
 const proximamente: RutaProtegida[] = seccionesPendientes(FASE_ACTUAL).map((s) => ({
@@ -31,6 +32,7 @@ const privadas: RutaProtegida[] = [
   ...clientesRoutes,
   ...pedidosRoutes,
   ...comandasRoutes,
+  ...reportesRoutes,
   ...authRutasProtegidas,
   ...proximamente,
 ]
